@@ -118,7 +118,7 @@ export function SchemaPayloadModal({ open, onClose }: SchemaPayloadModalProps) {
         aria-describedby={descriptionId}
         tabIndex={-1}
         onKeyDown={trapFocus}
-        className="popover-enter flex max-h-[80dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-drop border border-transparent bg-[var(--bg-surface)] shadow-[var(--shadow-popover)] outline-none"
+        className="modal-enter flex max-h-[80dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-drop border border-transparent bg-[var(--bg-surface)] shadow-[var(--shadow-popover)] outline-none"
       >
         <header className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-4 py-2.5">
           <h2 id={titleId} className="type-heading font-medium text-[var(--text-primary)]">

@@ -173,8 +173,9 @@ export function SqlTable({
         {actions ? <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div> : null}
       </header>
 
-      <div className="scroll-slim min-h-0 flex-1 overflow-x-auto">
-        <table className="w-full table-fixed border-collapse text-left" style={{ minWidth }}>
+      <div className="relative min-h-0 flex-1">
+        <div className="scroll-slim h-full overflow-x-auto">
+          <table className="w-full table-fixed border-collapse text-left" style={{ minWidth }}>
           <colgroup>
             {columns.map((column) => (
               <col key={column.key} style={{ width: column.width }} />
@@ -198,7 +199,7 @@ export function SqlTable({
                       type="button"
                       onClick={() => table.getColumn(column.key)?.toggleSorting(sorted === "asc")}
                       className={cn(
-                        "inline-flex max-w-full items-center gap-1 hover:text-[var(--text-secondary)]",
+                        "-my-1 inline-flex h-8 max-w-full items-center gap-1 hover:text-[var(--text-secondary)]",
                         column.align === "right" && "flex-row-reverse",
                       )}
                     >
@@ -317,6 +318,11 @@ export function SqlTable({
             )}
           </tbody>
         </table>
+        </div>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[var(--bg-canvas)] to-transparent"
+        />
       </div>
 
       <footer className="flex h-11 shrink-0 items-center justify-between gap-3 border-t border-[var(--border-hairline)] px-3">

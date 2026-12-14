@@ -70,7 +70,9 @@ export function KpiCard({
             <span className="hidden text-[var(--text-muted)] sm:inline">vs previous period</span>
           </>
         ) : (
-          <span className="truncate text-[var(--text-muted)]">{subtext}</span>
+          <span className="truncate text-[var(--text-muted)]" title={subtext}>
+            {subtext}
+          </span>
         )}
       </span>
 

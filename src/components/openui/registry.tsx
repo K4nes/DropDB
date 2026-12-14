@@ -643,7 +643,7 @@ function KpiCardWidget({ props }: ComponentRenderProps<z.infer<typeof kpiProps>>
 }
 
 function SqlChartWidget({ props }: ComponentRenderProps<z.infer<typeof chartProps>>) {
-  const { spec, schema, filters, savedSql, openDrawer, toggleDimension, openUiStatus } = useSession();
+  const { spec, schema, filters, savedSql, openDrawer, toggleDimension, resetFilters, openUiStatus } = useSession();
   const fbMeta = useContext(FilterBarMetaContext);
   const streaming = openUiStatus === "streaming";
   const widgetId = `chart-${props.title}`;
@@ -684,6 +684,7 @@ function SqlChartWidget({ props }: ComponentRenderProps<z.infer<typeof chartProp
       error={query.error}
       healing={query.healing}
       emptyLabel={filtersActive(spec, filters) ? "No rows for these filters" : "No data to chart"}
+      onClearFilters={filtersActive(spec, filters) ? resetFilters : undefined}
       onToggle={(label) => {
         if (canFilter) {
           toggleDimension(label, { param: chartParam, label: chartLabel });

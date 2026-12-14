@@ -51,7 +51,7 @@ export function DropLanding() {
           <h1 className="max-w-[16ch] type-display text-[2.5rem] font-medium leading-[1.04] tracking-[-0.04em] text-[var(--text-primary)] [overflow-wrap:break-word] [text-wrap:balance] sm:text-[3rem]">
             Drop a database or CSV.
           </h1>
-          <p className="mt-4 max-w-[48ch] type-body text-[var(--text-secondary)]">
+          <p className="mt-4 max-w-[48ch] text-[1rem] leading-[1.55] text-[var(--text-secondary)]">
             Turn any .sqlite, .db, or .csv into an interactive dashboard, editor, and cleanup
             workspace — locally in your browser.
           </p>
@@ -170,7 +170,7 @@ export function DropLanding() {
           ) : null}
         </div>
 
-        <figure className="min-w-0 lg:sticky lg:top-16">
+        <figure className="hidden min-w-0 md:block lg:sticky lg:top-16">
           <Image
             src="/product-overview.png"
             alt="The DropDB workbench after opening messy_crm.sqlite: a strip of four figures, a bar chart of ARR by plan, and a table of accounts."
@@ -204,6 +204,12 @@ export function DropLanding() {
           ))}
         </div>
       </section>
+
+      <footer className="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-t border-[var(--border-hairline)] py-6 type-micro text-[var(--text-muted)]">
+        <span className="font-medium text-[var(--text-secondary)]">DropDB</span>
+        <span>Your file never leaves the browser</span>
+        <span className="font-mono sm:ml-auto">Burn the Chat · OpenUI buildathon</span>
+      </footer>
     </div>
   );
 }

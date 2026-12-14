@@ -1,21 +1,29 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Topbar } from "@/components/shell/Topbar";
 import { useWorkbench, type Screen } from "@/store/workbench";
 
 interface PageShellProps {
-  /** Route-derived screen; the store copy is not route-aware on its own. */
   screen: Screen;
   children: ReactNode;
 }
 
 export function PageShell({ screen, children }: PageShellProps) {
-  // Pathname hooks are off limits outside Suspense under cacheComponents, so
-  // each route states its own screen and the store follows.
+  const mainRef = useRef<HTMLElement>(null);
+  const fileLabel = useWorkbench((state) => state.fileLabel);
+
   useEffect(() => {
     useWorkbench.getState().setScreen(screen);
   }, [screen]);
+
+  useEffect(() => {
+    if (screen !== "workbench") return;
+    const active = document.activeElement;
+    if (active === null || active === document.body) {
+      mainRef.current?.focus({ preventScroll: true });
+    }
+  }, [screen, fileLabel]);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -26,7 +34,12 @@ export function PageShell({ screen, children }: PageShellProps) {
         Skip to content
       </a>
       <Topbar screen={screen} />
-      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+      <main
+        id="main-content"
+        ref={mainRef}
+        tabIndex={-1}
+        className="flex-1 scroll-mt-4 outline-none"
+      >
         {children}
       </main>
     </div>

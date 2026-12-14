@@ -37,12 +37,14 @@
 @layer base {
   html {
     color-scheme: dark;
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     scroll-padding-block-start: calc(var(--topbar-height) + 12px);
   }
 
   body {
+    overflow-x: clip;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-body-src), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -109,6 +111,12 @@
     line-height: 1;
     letter-spacing: -0.035em;
     font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 40rem) {
+    .type-metric {
+      font-size: 1.875rem;
+    }
   }
 
   .type-display {
@@ -274,6 +282,22 @@
     animation: popover-enter var(--dur-popover-in) var(--ease-out) both;
   }
 
+  .modal-enter {
+    transform-origin: center;
+    animation: modal-enter 200ms var(--ease-out) both;
+  }
+
+  @keyframes modal-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   .drawer-enter {
     animation: drawer-enter 220ms var(--ease-out) both;
   }
@@ -338,6 +362,7 @@
 
   .screen-enter,
   .popover-enter,
+  .modal-enter,
   .drawer-enter,
   .blur-swap {
     animation: none;

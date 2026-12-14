@@ -149,14 +149,14 @@ export function ActionBar() {
             type="button"
             disabled={reshaping}
             onClick={() => resetToIntent()}
-            className="type-micro text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline disabled:opacity-40"
+            className="-mx-2 inline-flex h-7 items-center px-2 type-micro text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline disabled:opacity-40"
           >
             Change focus
           </button>
           <button
             type="button"
             onClick={() => setSchemaModalOpen(true)}
-            className="type-micro text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline"
+            className="-mx-2 inline-flex h-7 items-center px-2 type-micro text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline"
           >
             What&apos;s sent to AI
           </button>
