@@ -1,0 +1,133 @@
+/* DropDB — Obsidian AA Design Tokens
+ * Promoted from the approved Obsidian AA direction: calibrated near-achromatic
+ * obsidian, widened depth steps, and WCAG AA+ verified contrast pairs.
+ * Muted text/active 5.03:1, border-input/surface 3.29:1, primary/surface 17.11:1.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ── Surfaces (achromatic obsidian, stepped luminance) ── */
+  --bg-canvas: oklch(0.125 0.004 260);
+  --bg-surface: oklch(0.176 0.005 260);
+  --bg-surface-translucent: oklch(0.176 0.005 260 / 0.88);
+  --bg-elevated: oklch(0.226 0.006 260);
+  --bg-hover: oklch(0.258 0.006 260);
+  --bg-active: oklch(0.288 0.007 260);
+  --bg-overlay: oklch(0.08 0.004 260 / 0.72);
+
+  /* ── Semantic Subtle Fills (never hardcode raw translucent white) ── */
+  --bg-ghost: oklch(1 0 0 / 0.045);
+  --bg-subtle-fill: oklch(1 0 0 / 0.06);
+  --bg-row-hover: oklch(1 0 0 / 0.028);
+  --chart-track: oklch(1 0 0 / 0.025);
+  --scrollbar-thumb: oklch(1 0 0 / 0.14);
+  --scrollbar-thumb-hover: oklch(1 0 0 / 0.22);
+
+  /* ── Structural Dividers & Input Borders ── */
+  /* Use dividers for table rows & layout seams; use shadow rings for card elevation. */
+  --border-hairline: oklch(1 0 0 / 0.09);
+  --border-input: oklch(0.51 0.008 260); /* 3.29:1 on surface, 3.52:1 on canvas */
+  --border-input-hover: oklch(0.60 0.008 260);
+  --image-outline: oklch(1 0 0 / 0.10);
+
+  /* ── Shadow Rings (elevation without heavy opaque boxes) ── */
+  /* Always pair with `border: 1px solid transparent` for forced-colors mode. */
+  --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.14);
+  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.24);
+  --shadow-surface: 0 0 0 1px oklch(1 0 0 / 0.10);
+  --shadow-button-primary:
+    0 0 0 1px oklch(1 0 0 / 0.14),
+    0 1px 2px 0 oklch(0 0 0 / 0.45);
+  --shadow-popover:
+    0 0 0 1px oklch(1 0 0 / 0.10),
+    0 12px 32px -4px oklch(0 0 0 / 0.55),
+    0 4px 10px -2px oklch(0 0 0 / 0.35);
+  --shadow-drawer:
+    -1px 0 0 0 oklch(1 0 0 / 0.09),
+    -16px 0 40px 0 oklch(0 0 0 / 0.55);
+  --shadow-dock: 0 -24px 60px -24px oklch(0 0 0 / 0.65);
+  --shadow-focus:
+    0 0 0 2px var(--bg-canvas),
+    0 0 0 4px var(--accent);
+
+  /* ── Text Hierarchy (WCAG AA+ on --bg-hover & --bg-active) ── */
+  --text-primary: oklch(0.965 0.004 260); /* 17.11:1 */
+  --text-secondary: oklch(0.80 0.009 260); /* 10.14:1 */
+  --text-muted: oklch(0.685 0.011 260); /* 6.70:1 surface, 5.53:1 hover, 5.03:1 active */
+  --text-disabled: oklch(0.49 0.008 260);
+
+  /* ── Action Primary (high-contrast monochrome, Vercel/Linear craft) ── */
+  --cta-bg: oklch(0.965 0.004 260);
+  --cta-bg-hover: oklch(0.99 0.002 260);
+  --cta-fg: oklch(0.125 0.004 260);
+  --cta-badge-fg: oklch(0.18 0.03 78);
+
+  /* ── Signal Accent (Cobalt: reserved strictly for data selection, filters, focus) ── */
+  --accent: oklch(0.66 0.175 256);
+  --accent-text: oklch(0.76 0.145 254); /* 8.68:1 */
+  --accent-soft: oklch(0.66 0.175 256 / 0.15);
+  --accent-ring: 0 0 0 1px oklch(0.66 0.175 256 / 0.55);
+
+  /* ── Semantic Signals (calibrated chroma, never neon) ── */
+  --safe: oklch(0.75 0.135 162); /* 9.02:1 */
+  --safe-soft: oklch(0.75 0.135 162 / 0.11);
+  --safe-soft-hover: oklch(0.75 0.135 162 / 0.20);
+  --safe-ring: 0 0 0 1px oklch(0.75 0.135 162 / 0.30);
+
+  --warn: oklch(0.82 0.125 78); /* 10.71:1 */
+  --warn-soft: oklch(0.82 0.125 78 / 0.11);
+  --warn-ring: 0 0 0 1px oklch(0.82 0.125 78 / 0.30);
+
+  --danger: oklch(0.71 0.165 22); /* 6.83:1 */
+  --danger-soft: oklch(0.71 0.165 22 / 0.12);
+  --danger-hold: oklch(0.71 0.165 22 / 0.24);
+  --danger-ring: 0 0 0 1px oklch(0.71 0.165 22 / 0.34);
+
+  /* ── Chart Series (dark-calibrated) ── */
+  --chart-idle: oklch(0.315 0.014 258);
+  --chart-1: oklch(0.66 0.175 256);
+  --chart-2: oklch(0.75 0.135 162);
+  --chart-3: oklch(0.82 0.125 78);
+  --chart-4: oklch(0.69 0.145 302);
+  --chart-5: oklch(0.74 0.115 208);
+  --chart-grid: oklch(1 0 0 / 0.06);
+
+  /* ── SQL Column Type Accents ── */
+  --type-num: oklch(0.76 0.13 254);
+  --type-text: oklch(0.78 0.11 162);
+  --type-date: oklch(0.83 0.11 78);
+  --type-meta: oklch(0.76 0.12 302);
+
+  /* ── Typography ── */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* ── Concentric Radii (outer = inner + padding) ── */
+  --radius-2xs: 4px;   /* NULL pills, kbd caps, chart bars */
+  --radius-xs: 6px;    /* inner segmented tab (inside p-1 10px track) */
+  --radius-sm: 7px;    /* standalone buttons, inputs, filter controls */
+  --radius-md: 10px;   /* segmented tracks (6 + 4), nested SQL blocks */
+  --radius-lg: 12px;   /* cards, panels, popovers */
+  --radius-xl: 16px;   /* drop zone, modals, outer padded shells (10 + 6) */
+  --radius-pill: 9999px;
+
+  /* ── Layout ── */
+  --topbar-height: 48px;
+  --container-max: 1360px;
+  --drawer-width: 480px;
+  --dock-height: 300px;
+
+  /* ── Motion (Emil Kowalski curves) ── */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --dur-press: 150ms;
+  --dur-tooltip: 125ms;
+  --dur-popover-in: 170ms;
+  --dur-popover-out: 120ms;
+  --dur-morph: 180ms;
+  --dur-drawer: 320ms;
+  --dur-hold-danger: 1200ms;
+}
