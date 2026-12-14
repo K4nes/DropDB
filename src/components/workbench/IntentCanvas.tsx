@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { SchemaMap, schemaToCards } from "@/components/openui/SchemaMap";
 import { Button } from "@/components/ui/button";
 import { SchemaPayloadModal } from "@/components/workbench/SchemaPayloadModal";
@@ -100,16 +100,12 @@ export function IntentCanvas() {
 
   return (
     <div className="space-y-6">
-      <div className="panel flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel px-3.5 py-2.5">
+      <div className="panel flex flex-wrap items-center gap-x-5 gap-y-2 rounded-panel px-4 py-2.5">
         <span className="max-w-full truncate font-mono type-compact text-[var(--text-primary)]">
           {fileLabel ?? "database.sqlite"}
         </span>
-        <span className="vsep" aria-hidden />
-        <span className="num font-mono type-micro text-[var(--text-secondary)]">
-          {fmtNumber(workerSchema.tables.length)} {pluralize(workerSchema.tables.length, "table")}
-        </span>
-        <span className="vsep" aria-hidden />
-        <span className="num font-mono type-micro text-[var(--text-secondary)]">
+        <span className="num font-mono type-micro text-[var(--text-muted)]">
+          {fmtNumber(workerSchema.tables.length)} {pluralize(workerSchema.tables.length, "table")},{" "}
           {fmtNumber(workerSchema.totalRows)} {pluralize(workerSchema.totalRows, "row")}
         </span>
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -170,15 +166,11 @@ export function IntentCanvas() {
             key={lens.id}
             type="button"
             onClick={() => void generateFromIntent(lens.prompt, { targetTab: lens.targetTab })}
-            className="press group flex flex-col items-start rounded-card border border-transparent bg-[var(--bg-surface)] p-4 text-left shadow-[var(--shadow-surface)] hover:bg-[var(--bg-elevated)] hover:shadow-[var(--shadow-border-hover)]"
+            className="panel press group flex flex-col items-start rounded-card p-4 text-left transition-colors duration-150 hover:bg-[var(--bg-elevated)]"
           >
             <span className="type-body font-medium text-[var(--text-primary)]">{lens.title}</span>
             <span className="mt-1.5 type-compact leading-[1.45] text-[var(--text-secondary)]">
               {lens.description}
-            </span>
-            <span className="mt-3 inline-flex items-center gap-1 type-micro text-[var(--text-muted)] transition-colors duration-150 group-hover:text-[var(--text-secondary)]">
-              {lens.targetTab === "cleanup" ? "Scan" : "Build"}
-              <ArrowUpRight size={12} strokeWidth={2} aria-hidden />
             </span>
           </button>
         ))}
@@ -186,10 +178,9 @@ export function IntentCanvas() {
 
       {showPreview ? (
         <section className="panel overflow-hidden rounded-card">
-          <header className="flex min-h-[42px] items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-4 py-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="type-compact font-medium text-[var(--text-primary)]">Sample rows</span>
-              <span className="vsep" aria-hidden />
+          <header className="flex items-center justify-between gap-2 px-4 pb-2 pt-3.5">
+            <div className="flex min-w-0 items-baseline gap-2.5">
+              <span className="type-heading font-medium text-[var(--text-primary)]">Sample rows</span>
               <span className="truncate font-mono type-micro text-[var(--text-muted)]">
                 {previewTable}
               </span>

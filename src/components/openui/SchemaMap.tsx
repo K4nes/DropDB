@@ -58,9 +58,9 @@ export function SchemaMap({ cards, active, onSelect }: SchemaMapProps) {
             aria-pressed={isActive}
             onClick={() => onSelect(card.name)}
             className={cn(
-              "press rounded-card border border-transparent bg-[var(--bg-surface)] p-3 text-left shadow-[var(--shadow-surface)]",
+              "panel press rounded-card p-4 text-left transition-colors duration-150",
               "hover:bg-[var(--bg-elevated)]",
-              isActive && "bg-[var(--bg-elevated)] shadow-[var(--accent-ring)]",
+              isActive && "border-[var(--accent)] bg-[var(--bg-elevated)]",
             )}
           >
             <div className="flex items-baseline justify-between gap-3">

@@ -182,7 +182,6 @@ export function SqlDrawer() {
           <span id={titleId} className="shrink-0 type-compact font-medium text-[var(--text-primary)]">
             SQL inspector
           </span>
-          <span className="vsep hidden sm:block" aria-hidden />
           <span className="min-w-0 truncate font-mono type-micro text-[var(--text-muted)]">
             {target?.title ?? ""}
           </span>

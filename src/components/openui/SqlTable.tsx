@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   getCoreRowModel,
   getPaginationRowModel,
@@ -113,6 +113,23 @@ export function SqlTable({
 }: SqlTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const syncScrollCue = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setCanScrollRight(el.scrollWidth - el.clientWidth - el.scrollLeft > 2);
+  }, []);
+
+  useEffect(() => {
+    syncScrollCue();
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(syncScrollCue);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [syncScrollCue, columns.length, data.length]);
 
   const tableColumns = useMemo<ColumnDef<DataRow>[]>(
     () =>
@@ -160,7 +177,7 @@ export function SqlTable({
       className="panel flex h-full flex-col overflow-hidden rounded-card"
       data-table={tableName}
     >
-      <header className="flex min-h-[52px] shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-[var(--border-hairline)] px-5 py-2">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1 px-5 pb-2 pt-4">
         <h2
           className="min-w-0 truncate type-heading font-medium text-[var(--text-primary)]"
           title={title}
@@ -174,7 +191,11 @@ export function SqlTable({
       </header>
 
       <div className="relative min-h-0 flex-1">
-        <div className="scroll-slim h-full overflow-x-auto">
+        <div
+          ref={scrollRef}
+          onScroll={syncScrollCue}
+          className="scroll-slim h-full overflow-x-auto"
+        >
           <table className="w-full table-fixed border-collapse text-left" style={{ minWidth }}>
           <colgroup>
             {columns.map((column) => (
@@ -182,7 +203,7 @@ export function SqlTable({
             ))}
           </colgroup>
           <thead>
-            <tr className="border-y border-[var(--border-hairline)]">
+            <tr className="border-b border-[var(--border-hairline)]">
               {columns.map((column) => {
                 const sorted = table.getColumn(column.key)?.getIsSorted();
                 return (
@@ -191,7 +212,7 @@ export function SqlTable({
                     scope="col"
                     aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"}
                     className={cn(
-                      "h-[30px] px-2.5 type-micro font-normal text-[var(--text-muted)]",
+                      "h-[32px] px-2.5 first:pl-5 last:pr-5 type-micro font-normal text-[var(--text-muted)]",
                       column.align === "right" && "text-right",
                     )}
                   >
@@ -268,7 +289,7 @@ export function SqlTable({
                         <td
                           key={column.key}
                           className={cn(
-                            "h-[34px] overflow-hidden px-2.5 type-cell text-[var(--text-secondary)]",
+                            "h-[36px] overflow-hidden px-2.5 first:pl-5 last:pr-5 type-cell text-[var(--text-secondary)]",
                             column.align === "right" && "num text-right",
                             column.strong && "font-medium text-[var(--text-primary)]",
                             column.format === "mono" && "font-mono type-micro",
@@ -319,14 +340,16 @@ export function SqlTable({
           </tbody>
         </table>
         </div>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[var(--bg-canvas)] to-transparent"
-        />
+        {canScrollRight ? (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[var(--bg-surface)] to-transparent"
+          />
+        ) : null}
       </div>
 
-      <footer className="flex h-11 shrink-0 items-center justify-between gap-3 border-t border-[var(--border-hairline)] px-3">
-        <span className="num pl-1 font-mono type-micro text-[var(--text-muted)]">{footerLabel}</span>
+      <footer className="flex h-11 shrink-0 items-center justify-between gap-3 border-t border-[var(--border-hairline)] px-5">
+        <span className="num font-mono type-micro text-[var(--text-muted)]">{footerLabel}</span>
         <div className="flex items-center gap-1.5">
           <Button
             tone="ghost"

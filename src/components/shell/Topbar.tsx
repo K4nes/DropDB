@@ -82,7 +82,7 @@ export function Topbar({ screen }: TopbarProps = {}) {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
       <div className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center gap-x-2 px-4 sm:h-12 sm:flex-nowrap sm:px-8">
-        <div className="flex h-12 min-w-0 flex-1 items-center gap-2 sm:h-full sm:flex-initial">
+        <div className="flex h-12 min-w-0 flex-1 items-center gap-3 sm:h-full sm:flex-initial">
           <button
             type="button"
             onClick={() => {
@@ -99,14 +99,7 @@ export function Topbar({ screen }: TopbarProps = {}) {
             </span>
           </button>
 
-          {inWorkbench ? (
-            <>
-              <span className="hidden shrink-0 pl-1 type-compact text-[var(--text-disabled)] sm:inline">
-                /
-              </span>
-              <DbSwitcher />
-            </>
-          ) : null}
+          {inWorkbench ? <DbSwitcher /> : null}
         </div>
 
         {inWorkbench ? (

@@ -105,14 +105,13 @@ export function MutationCard({
           <p className="mt-1 type-micro leading-[1.45] text-[var(--text-muted)]">{spec.description}</p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 pt-0.5 type-micro">
+        <div className="flex shrink-0 items-center gap-3 pt-0.5 type-micro">
           {applied ? (
             <>
               <span className="inline-flex items-center gap-1 text-[var(--safe)]">
                 <Check size={12} strokeWidth={2.2} aria-hidden />
                 Applied
               </span>
-              <span className="vsep" aria-hidden />
               <span className="num font-mono text-[var(--text-secondary)]">{stateLabel}</span>
             </>
           ) : (
@@ -121,7 +120,6 @@ export function MutationCard({
                 <AlertTriangle size={12} strokeWidth={2.2} aria-hidden />
                 {RISK_LABEL[spec.risk]}
               </span>
-              <span className="vsep" aria-hidden />
               <span className="num font-mono text-[var(--text-secondary)]">{impactLabel}</span>
             </>
           )}
@@ -180,7 +178,7 @@ export function MutationCard({
         ) : null}
       </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--border-hairline)] px-3 py-2.5">
+      <footer className="flex flex-wrap items-center justify-between gap-2 px-4 pb-3.5 pt-1">
         <div className="flex flex-wrap items-center gap-1.5">
           <Button
             tone="ghost"

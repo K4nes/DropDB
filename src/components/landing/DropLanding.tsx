@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Database } from "lucide-react";
+import { Database } from "lucide-react";
+import productOverview from "../../../public/product-overview.png";
 import { SampleDbCard } from "@/components/openui/SampleDbCard";
 import { Button } from "@/components/ui/button";
 import { SAMPLE_CATALOG } from "@/lib/db/samples";
@@ -45,57 +46,60 @@ export function DropLanding() {
   const error = dropError ?? (!resumable ? workerError : null);
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-6 sm:px-8">
-      <div className="grid items-start gap-x-14 gap-y-12 pb-20 pt-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:pt-14">
+    <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-8">
+      <div className="grid items-start gap-x-16 gap-y-10 pb-16 pt-12 lg:grid-cols-2 lg:pb-20 lg:pt-20">
         <div className="min-w-0">
-          <h1 className="max-w-[16ch] type-display text-[2.5rem] font-medium leading-[1.04] tracking-[-0.04em] text-[var(--text-primary)] [overflow-wrap:break-word] [text-wrap:balance] sm:text-[3rem]">
+          <h1 className="max-w-[14ch] text-[2.5rem] font-medium leading-[1.04] tracking-[-0.035em] text-[var(--text-primary)] [text-wrap:balance] sm:text-[3.25rem]">
             Drop a database or CSV.
           </h1>
-          <p className="mt-4 max-w-[48ch] text-[1rem] leading-[1.55] text-[var(--text-secondary)]">
-            Turn any .sqlite, .db, or .csv into an interactive dashboard, editor, and cleanup
-            workspace — locally in your browser.
+          <p className="mt-5 max-w-[46ch] text-[1.0625rem] leading-[1.55] text-[var(--text-secondary)] [text-wrap:pretty]">
+            Open any .sqlite, .db, or .csv file as a dashboard you can filter, edit, and clean up.
+            Everything runs in your browser, so the file never leaves your machine.
           </p>
 
           {resumable !== null ? (
             <section
-              aria-label="Open database"
-              className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-[var(--border-hairline)] py-3"
+              aria-labelledby="resume-heading"
+              className="mt-10 rounded-card border border-transparent bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-surface)]"
             >
-              <Database
-                size={13}
-                strokeWidth={1.75}
-                aria-hidden
-                className="shrink-0 text-[var(--text-muted)]"
-              />
-              <span
-                className="max-w-full truncate font-mono type-compact text-[var(--text-primary)]"
-                title={resumable.fileLabel}
-              >
-                {resumable.fileLabel}
-              </span>
-              <span className="num font-mono type-micro text-[var(--text-muted)]">
-                {fmtNumber(resumable.tableCount)} {resumable.tableCount === 1 ? "table" : "tables"}
-              </span>
-              <span className="num font-mono type-micro text-[var(--text-muted)]">
-                {fmtNumber(resumable.rowCount)} {resumable.rowCount === 1 ? "row" : "rows"}
-              </span>
-              {resumable.dirtyCount > 0 ? (
-                <span className="type-micro text-[var(--warn)]">
-                  {resumable.dirtyCount} unsaved {resumable.dirtyCount === 1 ? "change" : "changes"}
-                </span>
-              ) : null}
-              <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                <Button tone="secondary" size="sm" onClick={() => router.push("/workbench")}>
-                  {resumable.isLive ? "Return to workbench" : "Resume workbench"}
-                  <ArrowRight size={12} strokeWidth={2} aria-hidden />
-                </Button>
-                <Button tone="ghost" size="sm" onClick={closeSession} aria-label="Close saved database">
-                  Close
-                </Button>
+              <h2 id="resume-heading" className="type-micro text-[var(--text-muted)]">
+                Continue where you left off
+              </h2>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-3">
+                <div className="min-w-0 flex-1">
+                  <p
+                    className="truncate font-mono type-body text-[var(--text-primary)]"
+                    title={resumable.fileLabel}
+                  >
+                    {resumable.fileLabel}
+                  </p>
+                  <p className="mt-0.5 type-micro text-[var(--text-muted)]">
+                    <span className="num">{fmtNumber(resumable.tableCount)}</span>{" "}
+                    {resumable.tableCount === 1 ? "table" : "tables"},{" "}
+                    <span className="num">{fmtNumber(resumable.rowCount)}</span>{" "}
+                    {resumable.rowCount === 1 ? "row" : "rows"}
+                    {resumable.dirtyCount > 0 ? (
+                      <span className="text-[var(--warn)]">
+                        , {resumable.dirtyCount} unsaved{" "}
+                        {resumable.dirtyCount === 1 ? "change" : "changes"}
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Button tone="secondary" size="md" onClick={() => router.push("/workbench")}>
+                    Open workbench
+                  </Button>
+                  <Button tone="ghost" size="md" onClick={closeSession} aria-label="Close saved database">
+                    Close
+                  </Button>
+                </div>
               </div>
             </section>
           ) : null}
+        </div>
 
+        <div className="min-w-0">
           <div
             onDragEnter={(event) => {
               event.preventDefault();
@@ -115,15 +119,15 @@ export function DropLanding() {
               void accept(event.dataTransfer.files);
             }}
             className={cn(
-              "mt-7 flex flex-col items-center justify-center rounded-drop border border-dashed px-8 py-10 text-center transition-colors duration-150",
+              "flex flex-col items-center justify-center rounded-drop border border-dashed px-8 py-12 text-center transition-colors duration-150",
               dragging
                 ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                : "border-[var(--border-input)]",
+                : "border-[var(--border-input)] bg-[var(--bg-surface)]",
             )}
           >
             <Database
-              size={18}
-              strokeWidth={1.6}
+              size={20}
+              strokeWidth={1.5}
               aria-hidden
               className={cn(
                 "transition-colors duration-150",
@@ -133,11 +137,11 @@ export function DropLanding() {
             <p className="mt-3 type-body font-medium text-[var(--text-primary)]">
               Drop a .sqlite, .db, or .csv file
             </p>
-            <p className="mt-1 type-micro text-[var(--text-muted)]">Up to 100 MB, processed locally</p>
+            <p className="mt-1 type-compact text-[var(--text-muted)]">Up to 100 MB</p>
             <Button
               tone="primary"
               size="md"
-              className="mt-4 min-w-[132px]"
+              className="mt-5 min-w-[132px]"
               disabled={openingFile}
               onClick={() => inputRef.current?.click()}
             >
@@ -157,58 +161,53 @@ export function DropLanding() {
             />
           </div>
 
-          <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 type-micro text-[var(--text-muted)]">
-            <li>Explore and cross-filter</li>
-            <li>Preview and undo fixes</li>
-            <li>Export updated file</li>
-          </ul>
-
           {error ? (
-            <p role="alert" className="mt-3 type-micro text-[var(--danger)]">
+            <p role="alert" className="mt-3 type-compact text-[var(--danger)]">
               {error}
             </p>
           ) : null}
-        </div>
 
-        <figure className="hidden min-w-0 md:block lg:sticky lg:top-16">
-          <Image
-            src="/product-overview.png"
-            alt="The DropDB workbench after opening messy_crm.sqlite: a strip of four figures, a bar chart of ARR by plan, and a table of accounts."
-            width={1440}
-            height={860}
-            priority
-            sizes="(max-width: 1024px) 100vw, 640px"
-            className="w-full rounded-card border border-[var(--border-hairline)]"
-          />
-          <figcaption className="mt-2.5 type-micro text-[var(--text-muted)]">
-            messy_crm.sqlite in the workbench. Figures above are that file&apos;s own rows, queried in
-            the browser.
-          </figcaption>
-        </figure>
+          <section aria-labelledby="samples-heading" className="mt-8">
+            <h2 id="samples-heading" className="type-compact text-[var(--text-muted)]">
+              No file at hand? Open a sample
+            </h2>
+            <ul className="-mx-3 mt-2">
+              {SAMPLE_CATALOG.map((sample) => (
+                <li key={sample.id}>
+                  <SampleDbCard
+                    sample={sample}
+                    onSelect={() => {
+                      clearDropError();
+                      clearWorkerError();
+                      load(sample.id);
+                      router.push("/workbench");
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       </div>
 
-      <section className="border-t border-[var(--border-hairline)] pb-16 pt-7">
-        <p className="type-micro text-[var(--text-muted)]">Or start with a sample</p>
-        <div className="mt-2 grid grid-cols-1 gap-x-12 md:grid-cols-3">
-          {SAMPLE_CATALOG.map((sample) => (
-            <SampleDbCard
-              key={sample.id}
-              sample={sample}
-              onSelect={() => {
-                clearDropError();
-                clearWorkerError();
-                load(sample.id);
-                router.push("/workbench");
-              }}
-            />
-          ))}
-        </div>
-      </section>
+      <figure className="hidden pb-20 md:block">
+        <Image
+          src={productOverview}
+          alt="The DropDB workbench after opening messy_crm.sqlite: four headline figures, a bar chart of ARR by plan, and a table of enterprise accounts."
+          preload
+          unoptimized
+          className="h-auto w-full rounded-card border border-[var(--border-hairline)]"
+        />
+        <figcaption className="mt-3 type-compact text-[var(--text-muted)]">
+          messy_crm.sqlite open in the workbench. Every figure is that file&apos;s own rows, queried in
+          the browser.
+        </figcaption>
+      </figure>
 
-      <footer className="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-t border-[var(--border-hairline)] py-6 type-micro text-[var(--text-muted)]">
+      <footer className="flex flex-wrap items-baseline gap-x-6 gap-y-1 pb-10 type-micro text-[var(--text-muted)]">
         <span className="font-medium text-[var(--text-secondary)]">DropDB</span>
         <span>Your file never leaves the browser</span>
-        <span className="font-mono sm:ml-auto">Burn the Chat · OpenUI buildathon</span>
+        <span className="sm:ml-auto">Built for the Burn the Chat OpenUI buildathon</span>
       </footer>
     </div>
   );

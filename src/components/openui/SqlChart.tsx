@@ -74,17 +74,10 @@ export function SqlChart({
 
   return (
     <section className="panel flex h-full min-h-[260px] flex-col overflow-hidden rounded-card sm:min-h-[320px]">
-      <header className="flex min-h-[52px] shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[var(--border-hairline)] px-5 py-2">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="min-w-0 truncate type-heading font-medium text-[var(--text-primary)]" title={title}>
-            {title}
-          </h2>
-          {active === null && !error && !healing && chartData.length > 0 ? (
-            <span className="hidden shrink-0 type-micro text-[var(--text-muted)] sm:inline">
-              click a bar to filter
-            </span>
-          ) : null}
-        </div>
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 pb-2 pt-4">
+        <h2 className="min-w-0 truncate type-heading font-medium text-[var(--text-primary)]" title={title}>
+          {title}
+        </h2>
         <Button tone="ghost" size="sm" onClick={onViewSql} className="shrink-0">
           View SQL
         </Button>
@@ -118,7 +111,7 @@ export function SqlChart({
         </div>
       ) : null}
 
-      <div className="min-h-0 flex-1 px-3 pb-4 pt-1 sm:px-4">
+      <div className="min-h-0 flex-1 px-3.5 pb-4 pt-1">
         {healing ? (
           <div
             role="status"

@@ -120,7 +120,7 @@ export function SchemaPayloadModal({ open, onClose }: SchemaPayloadModalProps) {
         onKeyDown={trapFocus}
         className="modal-enter flex max-h-[80dvh] w-full max-w-[680px] flex-col overflow-hidden rounded-drop border border-transparent bg-[var(--bg-surface)] shadow-[var(--shadow-popover)] outline-none"
       >
-        <header className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-4 py-2.5">
+        <header className="flex items-center justify-between gap-3 px-4 pb-1 pt-3.5">
           <h2 id={titleId} className="type-heading font-medium text-[var(--text-primary)]">
             What&apos;s sent to AI
           </h2>
@@ -146,7 +146,7 @@ export function SchemaPayloadModal({ open, onClose }: SchemaPayloadModalProps) {
 
         <p
           id={descriptionId}
-          className="border-b border-[var(--border-hairline)] px-4 py-2.5 type-compact leading-[1.45] text-[var(--text-secondary)]"
+          className="px-4 pb-3.5 pt-1 type-compact leading-[1.45] text-[var(--text-secondary)]"
         >
           Only table definitions and column summary statistics are sent when you ask AI to build or
           reshape a view. Table rows stay in your browser.

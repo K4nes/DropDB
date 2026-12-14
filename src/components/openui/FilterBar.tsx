@@ -134,25 +134,21 @@ export function FilterBar({ overrides }: { overrides?: FilterBarOverrides } = {}
   return (
     <section
       aria-label="Filters"
-      className="flex min-h-11 h-auto flex-wrap items-center gap-2 rounded-panel border border-transparent bg-[var(--bg-surface)] px-2.5 py-1.5 shadow-[var(--shadow-surface)]"
+      className="panel flex min-h-11 h-auto flex-wrap items-center gap-2 rounded-panel px-2.5 py-1.5"
     >
       {filters.dimension !== null ? (
-        <span className="flex h-[26px] items-stretch overflow-hidden rounded-inner bg-[var(--bg-elevated)] shadow-[var(--accent-ring)]">
-          <span className="flex items-center px-2 type-micro text-[var(--text-muted)]">
-            {chipLabel}
-          </span>
-          <span className="my-1 w-px bg-[var(--border-hairline)]" aria-hidden />
-          <span className="flex items-center px-2 type-compact font-medium text-[var(--accent-text)]">
+        <span className="inline-flex h-[26px] items-center gap-1.5 rounded-inner bg-[var(--bg-elevated)] pl-2 pr-0.5 shadow-[var(--accent-ring)]">
+          <span className="type-micro text-[var(--text-muted)]">{chipLabel}</span>
+          <span className="type-compact font-medium text-[var(--accent-text)]">
             {filters.dimension}
           </span>
-          <span className="my-1 w-px bg-[var(--border-hairline)]" aria-hidden />
           <button
             type="button"
             aria-label={`Clear ${chipLabel.toLowerCase()} filter`}
             onClick={() => toggleDimension(filters.dimension ?? "")}
-            className="press flex w-[26px] items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            className="press flex h-5 w-5 items-center justify-center rounded-cap text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            <X size={13} strokeWidth={2} aria-hidden />
+            <X size={12} strokeWidth={2} aria-hidden />
           </button>
         </span>
       ) : null}

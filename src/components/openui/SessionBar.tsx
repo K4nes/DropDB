@@ -32,28 +32,24 @@ export function SessionBar() {
       aria-label="Session"
       className="panel overflow-hidden rounded-panel"
     >
-      <div className="flex min-h-11 h-auto flex-wrap items-center gap-x-3 gap-y-2 px-3 py-1.5">
+      <div className="flex min-h-11 h-auto flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2">
         <span
           className={cn(
             "type-compact",
-            dirty > 0 ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]",
+            dirty > 0 ? "font-medium text-[var(--text-primary)]" : "text-[var(--text-muted)]",
           )}
         >
           {dirty === 0
             ? "No unsaved changes"
             : `${dirty} unsaved ${dirty === 1 ? "change" : "changes"}`}
         </span>
-        <span className="vsep" aria-hidden />
         <span className="num font-mono type-micro text-[var(--text-secondary)]">
           {fmtNumber(rows)} rows
         </span>
         {latest ? (
-          <>
-            <span className="vsep" aria-hidden />
-            <span className="min-w-0 truncate type-compact text-[var(--text-muted)]" title={latest.label}>
-              Latest: <span className="text-[var(--text-secondary)]">{latest.label}</span>
-            </span>
-          </>
+          <span className="min-w-0 truncate type-compact text-[var(--text-muted)]" title={latest.label}>
+            Latest: <span className="text-[var(--text-secondary)]">{latest.label}</span>
+          </span>
         ) : null}
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5">

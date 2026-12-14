@@ -12,6 +12,7 @@ import { SqlTable, type TableColumn } from "@/components/openui/SqlTable";
 import { SessionBar } from "@/components/openui/SessionBar";
 import { Button } from "@/components/ui/button";
 import { ActionBar } from "@/components/workbench/ActionBar";
+import { DatasetHeader } from "@/components/workbench/DatasetHeader";
 import { ExplorerView } from "@/components/workbench/ExplorerView";
 import {
   deriveColumns,
@@ -33,7 +34,7 @@ import {
   workspaceProps,
 } from "@/lib/openui/schema";
 import { exportTableCsv } from "@/lib/export";
-import { cn, fmtNumber } from "@/lib/format";
+import { fmtNumber } from "@/lib/format";
 import { getSqliteClient } from "@/lib/sqlite/client";
 import type { DryRunResult, SqlParams, WorkerSchemaSummary } from "@/lib/sqlite/types";
 import {
@@ -249,7 +250,7 @@ function Pulse({
 /** Four typographic placeholders that match the real KPI grid exactly. */
 export function KpiSkeletonStrip({ animated = true }: { animated?: boolean } = {}) {
   return (
-    <div className="kpi-strip grid grid-cols-2 gap-6 pt-1 lg:grid-cols-4 lg:gap-8" aria-hidden>
+    <div className="kpi-strip grid grid-cols-2 gap-x-6 gap-y-8 pt-1 lg:grid-cols-4 lg:gap-x-8" aria-hidden>
       {[0, 1, 2, 3].map((index) => (
         <div key={index} className="space-y-3">
           <Pulse className="h-3 w-20" animated={animated} />
@@ -307,7 +308,7 @@ export function WorkbenchSkeleton() {
         <Pulse className="h-3 w-40" />
       </div>
       <KpiSkeletonStrip />
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <PanelSkeleton variant="chart" />
         <PanelSkeleton variant="table" />
       </div>
@@ -393,16 +394,9 @@ export function LocalHealthPanel({ hasMutations = false }: { hasMutations?: bool
     void generateFromIntent(CLEANUP_PROMPT, { targetTab: "cleanup" });
   };
 
-  const hasBody = findings.length > 0 || !hasMutations;
-
   return (
     <section className="panel rounded-card">
-      <div
-        className={cn(
-          "flex flex-wrap items-center justify-between gap-3 px-4 py-3",
-          hasBody && "border-b border-[var(--border-hairline)]",
-        )}
-      >
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-2 pt-3.5">
         <div className="min-w-0">
           <h2 className="type-heading font-medium text-[var(--text-primary)]">Local data health</h2>
           <p className="mt-0.5 type-micro text-[var(--text-muted)]">
@@ -417,14 +411,11 @@ export function LocalHealthPanel({ hasMutations = false }: { hasMutations?: bool
       </div>
 
       {findings.length > 0 ? (
-        <div className="px-4 py-2">
-          {findings.map((finding, index) => (
-            <div
+        <ul className="px-2 pb-2">
+          {findings.map((finding) => (
+            <li
               key={`${finding.table}.${finding.column}`}
-              className={cn(
-                "flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5",
-                index > 0 && "border-t border-[var(--border-hairline)]",
-              )}
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-inner px-2 py-1 hover:bg-[var(--bg-row-hover)]"
             >
               <span
                 title={`${finding.table}.${finding.column}`}
@@ -432,7 +423,6 @@ export function LocalHealthPanel({ hasMutations = false }: { hasMutations?: bool
               >
                 {finding.table}.{finding.column}
               </span>
-              <span className="vsep hidden shrink-0 sm:inline-block" aria-hidden />
               <span className="num shrink-0 font-mono type-micro whitespace-nowrap text-[var(--warn)]">
                 {fmtNumber(finding.nullCount)} null ({pctLabel(finding.pct)}%)
               </span>
@@ -447,11 +437,11 @@ export function LocalHealthPanel({ hasMutations = false }: { hasMutations?: bool
               >
                 Inspect
               </Button>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       ) : !hasMutations ? (
-        <p className="px-4 py-3 type-compact leading-[1.45] text-[var(--text-muted)]">
+        <p className="px-4 pb-3.5 type-compact leading-[1.45] text-[var(--text-muted)]">
           {loaded ? (
             <>
               No missing values detected across {fmtNumber(tableCount)} tables.{" "}
@@ -474,8 +464,6 @@ export function LocalHealthPanel({ hasMutations = false }: { hasMutations?: bool
 function WorkspaceWidget({ props, renderNode }: ComponentRenderProps<z.infer<typeof workspaceProps>>) {
   const tab = useWorkbench((state) => state.tab);
   const status = useWorkbench((state) => state.openUiStatus);
-  const fileLabel = useWorkbench((state) => state.fileLabel);
-  const schema = useWorkbench((state) => state.workerSchema);
 
   if (tab === "explorer") return <ExplorerView />;
   if (tab === "schema") return <SchemaView />;
@@ -502,40 +490,22 @@ function WorkspaceWidget({ props, renderNode }: ComponentRenderProps<z.infer<typ
 
   return (
     <FilterBarMetaContext.Provider value={fbMeta}>
-      <div className="flex min-h-[calc(100dvh-150px)] flex-col" aria-busy={status === "streaming"}>
-        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-5">
-          <div className="min-w-0">
-            <h1 className="truncate type-heading text-[1.125rem] font-medium text-[var(--text-primary)]">
-              {props.title}
-            </h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span className="fact">
-                file <b>{fileLabel ?? "database"}</b>
-              </span>
-              <span className="fact">
-                tables <b>{fmtNumber(schema?.tables.length ?? 0)}</b>
-              </span>
-              <span className="fact">
-                rows <b>{fmtNumber(schema?.totalRows ?? 0)}</b>
-              </span>
-              <span className="fact">kept in your browser</span>
-            </p>
-          </div>
-        </header>
+      <div className="flex flex-col" aria-busy={status === "streaming"}>
+        <DatasetHeader title={props.title} />
 
         <ActionBar />
 
-        <div className="mt-4">
+        <div className="mt-5">
           {props.filterBar !== undefined ? renderNode(props.filterBar) : <FilterBar />}
         </div>
 
-        <div className="kpi-strip mt-6 grid grid-cols-2 gap-x-6 gap-y-7 border-y border-[var(--border-hairline)] py-5 lg:grid-cols-4 lg:gap-x-0">
+        <div className="kpi-strip mt-8 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-x-8">
           {props.kpis.length > 0 ? renderNode(props.kpis) : (
             <KpiSkeletonStrip animated={status === "streaming"} />
           )}
         </div>
 
-        <div className="mt-5 grid flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <div className="mt-10 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
           <div className="min-w-0" data-panel="charts">
             {primaryChart !== undefined ? renderNode(primaryChart) : (
               <PanelSkeleton variant="chart" animated={status === "streaming"} />

@@ -139,7 +139,7 @@ export function ActionBar() {
               if (reshapeError !== null) clearReshapeError();
               setTab(suggestion.tab);
             }}
-            className="press h-7 shrink-0 rounded-pill border border-[var(--border-hairline)] px-2.5 type-micro text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-40"
+            className="press h-7 shrink-0 rounded-pill bg-[var(--bg-ghost)] px-3 type-micro text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             {suggestion.label}
           </button>

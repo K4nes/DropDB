@@ -1,35 +1,27 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import type { SampleMeta } from "@/lib/db/types";
 
+/** One sample database as a quiet full-width row: hover fill is the affordance, not an arrow. */
 export function SampleDbCard({ sample, onSelect }: { sample: SampleMeta; onSelect: () => void }) {
   return (
     <button
       type="button"
       onClick={onSelect}
-      className="press group flex w-full items-baseline gap-4 border-t border-[var(--border-hairline)] py-3 text-left last:border-b"
+      className="flex w-full items-center gap-4 rounded-panel px-3 py-2.5 text-left transition-colors duration-150 hover:bg-[var(--bg-surface)] focus-visible:bg-[var(--bg-surface)]"
     >
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-2.5">
-          <span className="truncate type-body font-medium text-[var(--text-primary)]">
-            {sample.name}
-          </span>
-          <span className="shrink-0 font-mono type-micro text-[var(--text-muted)]">
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span className="truncate type-body font-medium text-[var(--text-primary)]">{sample.name}</span>
+          <span className="hidden shrink-0 font-mono type-micro text-[var(--text-muted)] sm:inline">
             {sample.file}
           </span>
         </span>
-        <span className="mt-1 block type-micro text-[var(--text-muted)]">{sample.description}</span>
+        <span className="mt-0.5 block type-compact text-[var(--text-muted)]">{sample.description}</span>
       </span>
       <span className="num shrink-0 font-mono type-micro text-[var(--text-muted)]">
-        {sample.rowsLabel}
+        {sample.rowsLabel} rows
       </span>
-      <ArrowUpRight
-        size={13}
-        strokeWidth={1.75}
-        aria-hidden
-        className="shrink-0 text-[var(--text-disabled)] transition-colors duration-150 group-hover:text-[var(--text-primary)]"
-      />
     </button>
   );
 }

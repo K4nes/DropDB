@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { SchemaMap, schemaToCards } from "@/components/openui/SchemaMap";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/format";
@@ -48,24 +48,19 @@ export function SchemaView() {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)]">
         <section className="panel overflow-hidden rounded-card">
-          <header className="flex min-h-[46px] items-center px-4 py-2">
+          <header className="flex items-center px-5 pb-2 pt-4">
             <h2 className="type-heading font-medium tracking-[-0.01em] text-[var(--text-primary)]">
               Relations
             </h2>
           </header>
-          <div className="space-y-2.5 border-t border-[var(--border-hairline)] px-4 py-3.5">
+          <div className="space-y-2.5 px-5 pb-4 pt-1">
             {relations.map((relation) => (
-              <div key={relation.id} className="flex items-center gap-2 font-mono type-micro">
-                <span className="truncate text-[var(--text-secondary)]" title={relation.from}>
+              <div key={relation.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 type-micro">
+                <span className="truncate font-mono text-[var(--text-primary)]" title={relation.from}>
                   {relation.from}
                 </span>
-                <ArrowRight
-                  size={12}
-                  strokeWidth={2}
-                  aria-hidden
-                  className="shrink-0 text-[var(--text-disabled)]"
-                />
-                <span className="truncate text-[var(--text-muted)]" title={relation.to}>
+                <span className="text-[var(--text-muted)]">references</span>
+                <span className="truncate font-mono text-[var(--text-secondary)]" title={relation.to}>
                   {relation.to}
                 </span>
               </div>
@@ -77,7 +72,7 @@ export function SchemaView() {
         </section>
 
         <section className="panel overflow-hidden rounded-card">
-          <header className="flex min-h-[46px] flex-wrap items-center gap-x-2.5 gap-y-1 px-4 py-2">
+          <header className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-5 pb-2 pt-4">
             <h2 className="min-w-0 truncate type-heading font-medium tracking-[-0.01em] text-[var(--text-primary)]">
               {active ? `CREATE TABLE ${active.name}` : "Table DDL"}
             </h2>
@@ -96,7 +91,7 @@ export function SchemaView() {
           </header>
           <pre
             className={cn(
-              "scroll-slim overflow-auto border-t border-[var(--border-hairline)] px-4 py-3.5",
+              "scroll-slim mx-4 mb-4 mt-1 overflow-auto rounded-panel bg-[var(--bg-canvas)] px-4 py-3.5",
               "sql-code font-mono type-compact leading-[1.65] text-[var(--text-secondary)]",
             )}
           >

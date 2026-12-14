@@ -9,21 +9,21 @@ export const SAMPLE_CATALOG: SampleMeta[] = [
     name: "Messy SaaS CRM",
     file: "messy_crm.sqlite",
     rowsLabel: "12.5k",
-    description: "Try cleanup and undo on duplicate emails and missing ARR",
+    description: "Duplicate emails and missing ARR to clean up, with undo",
   },
   {
     id: "ecommerce",
     name: "E-commerce store",
     file: "ecommerce.sqlite",
     rowsLabel: "28.1k",
-    description: "Try charts and cross-filtering across orders and products",
+    description: "Orders and products to chart and cross-filter",
   },
   {
     id: "finance",
     name: "Personal finance",
     file: "finances.sqlite",
     rowsLabel: "9.4k",
-    description: "Try private local analysis on budgets and spending",
+    description: "Budgets and spending, analyzed without uploading",
   },
 ];
 
