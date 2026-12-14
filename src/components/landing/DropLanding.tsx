@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Database } from "lucide-react";
 import productOverview from "../../../public/product-overview.png";
 import { SampleDbCard } from "@/components/openui/SampleDbCard";
+import { LogoLockup } from "@/components/shell/LogoMark";
 import { Button } from "@/components/ui/button";
 import { SAMPLE_CATALOG } from "@/lib/db/samples";
 import { cn, fmtNumber } from "@/lib/format";
@@ -204,8 +205,8 @@ export function DropLanding() {
         </figcaption>
       </figure>
 
-      <footer className="flex flex-wrap items-baseline gap-x-6 gap-y-1 pb-10 type-micro text-[var(--text-muted)]">
-        <span className="font-medium text-[var(--text-secondary)]">DropDB</span>
+      <footer className="flex flex-wrap items-center gap-x-6 gap-y-1 pb-10 type-micro text-[var(--text-muted)]">
+        <LogoLockup size="sm" className="text-[var(--text-secondary)]" />
         <span>Your file never leaves the browser</span>
         <span className="sm:ml-auto">Built for the Burn the Chat OpenUI buildathon</span>
       </footer>

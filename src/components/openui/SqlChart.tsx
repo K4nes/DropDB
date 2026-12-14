@@ -72,6 +72,21 @@ export function SqlChart({
   const formatValue = (value: number) =>
     format === "currency" ? fmtCompactMoney(value) : fmtNumber(value);
 
+  // One track set per chart keeps every label edge, bar start, and value rail on a single line.
+  const maxLabelLen = chartData.reduce((longest, datum) => Math.max(longest, datum.label.length), 0);
+  const maxValueLen = chartData.reduce(
+    (longest, datum) => Math.max(longest, formatValue(datum.value).length),
+    0,
+  );
+  const labelTrack =
+    maxLabelLen <= 10
+      ? "minmax(72px, 24%)"
+      : maxLabelLen <= 18
+        ? "minmax(96px, 34%)"
+        : "minmax(112px, 42%)";
+  const valueTrack = `${Math.max(40, Math.min(84, maxValueLen * 8 + 8))}px`;
+  const barGridTemplateColumns = `${labelTrack} minmax(0, 1fr) ${valueTrack}`;
+
   return (
     <section className="panel flex h-full min-h-[260px] flex-col overflow-hidden rounded-card sm:min-h-[320px]">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 pb-2 pt-4">
@@ -150,7 +165,8 @@ export function SqlChart({
                     type="button"
                     aria-pressed={pressed}
                     onClick={() => onToggle(datum.label)}
-                    className="press grid w-full grid-cols-[96px_minmax(0,1fr)_72px] items-center gap-3 rounded-xs px-1.5 py-[7px] text-left hover:bg-[var(--bg-subtle-fill)]"
+                    style={{ gridTemplateColumns: barGridTemplateColumns }}
+                    className="press grid w-full items-center gap-3 rounded-xs px-1.5 py-[7px] text-left hover:bg-[var(--bg-subtle-fill)]"
                   >
                     <span
                       className={cn(

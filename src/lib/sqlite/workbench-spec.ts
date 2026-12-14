@@ -125,7 +125,9 @@ const RANGE_DAYS: Record<Exclude<RangeKey, "all">, number> = {
 const NUMERIC_TYPE_RE = /(INT|REAL|NUM|DEC|FLOAT|DOUBLE|BOOL)/i;
 const TEXT_TYPE_RE = /(CHAR|CLOB|TEXT|STRING)/i;
 const DATE_TYPE_RE = /(DATE|TIME)/i;
-const DATE_NAME_RE = /(^|_|\s)(date|time|month|year|day)$|_at$/i;
+const DATE_NAME_RE = /(^|_|\s)(date|time|month|day)$|_at$/i;
+const ID_NAME_RE = /(^|_)id$/i;
+const YEAR_NAME_RE = /(^|_)year$/i;
 const ISO_DATE_RE = /^\d{4}-\d{2}(-\d{2})?/;
 const MONEY_NAME_RE = /amount|total|price|revenue|arr|sales|cost|balance|spend|fee|income|limit/i;
 const METRIC_NAME_RE = /amount|total|price|revenue|arr|sales|value|cost|qty|quantity|balance|spend/i;
@@ -172,6 +174,8 @@ function isTextColumn(column: ColumnSummary): boolean {
 
 function formatFor(column: ColumnSummary): SqlFormat {
   if (isDateColumn(column)) return "date";
+  // Ids and bare years are labels, not quantities: no thousands separators, no calendar dates.
+  if (column.pk || ID_NAME_RE.test(column.name) || YEAR_NAME_RE.test(column.name)) return "mono";
   if (isNumericColumn(column)) return MONEY_NAME_RE.test(column.name) ? "currency" : "number";
   return "text";
 }
@@ -1702,20 +1706,27 @@ export function buildWorkbenchFromSchema(schema: WorkerSchemaSummary, fileName: 
   const rowidSelect = rowidName !== null && rowidAliasFree ? `${rowidName} AS "__rowid", ` : "";
   const editableCells = rowidSelect !== "";
   const order = orderBlock(table, date, primaryKey);
+  // Bold the first descriptive column, so a row reads from its name rather than its id.
+  const strongIndex = tableColumns.findIndex(
+    (column) => isTextColumn(column) && !column.pk && !ID_NAME_RE.test(column.name),
+  );
 
   const overviewTable: SqlTableSpec = {
     id: "preview",
     title: humanize(table.name),
     table: table.name,
     sql: `SELECT ${rowidSelect}${selectList}\nFROM ${name}${whereSql}${order}\nLIMIT 250`,
-    columns: tableColumns.map((column, index) => ({
-      key: column.name,
-      label: humanize(column.name),
-      format: formatFor(column),
-      align: isNumericColumn(column) ? ("right" as const) : undefined,
-      editable: editableCells && !column.pk && !isDateColumn(column),
-      strong: index === 0 && isTextColumn(column),
-    })),
+    columns: tableColumns.map((column, index) => {
+      const format = formatFor(column);
+      return {
+        key: column.name,
+        label: humanize(column.name),
+        format,
+        align: format === "number" || format === "currency" ? ("right" as const) : undefined,
+        editable: editableCells && !column.pk && !isDateColumn(column),
+        strong: index === strongIndex,
+      };
+    }),
     pageSize: 25,
   };
 
@@ -1791,14 +1802,17 @@ export function buildWorkbenchFromSchema(schema: WorkerSchemaSummary, fileName: 
       defaultTable: table.name,
       columnOverrides: {
         // All columns, so wide CSVs are not truncated in the Explorer tab.
-        [table.name]: table.columns.map((column) => ({
-          key: column.name,
-          label: column.name,
-          format: formatFor(column),
-          align: isNumericColumn(column) ? ("right" as const) : undefined,
-          editable: editableCells && !column.pk && !isDateColumn(column),
-          strong: false,
-        })),
+        [table.name]: table.columns.map((column) => {
+          const format = formatFor(column);
+          return {
+            key: column.name,
+            label: column.name,
+            format,
+            align: format === "number" || format === "currency" ? ("right" as const) : undefined,
+            editable: editableCells && !column.pk && !isDateColumn(column),
+            strong: false,
+          };
+        }),
       },
     },
     mutations,

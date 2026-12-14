@@ -47,6 +47,9 @@ export function fmtPercent(value: number): string {
 }
 
 export function fmtDate(value: string): string {
+  const trimmed = value.trim();
+  // A bare year is already readable; Date.parse would turn "2006" into Jan 1, 2006.
+  if (/^\d{4}$/.test(trimmed)) return trimmed;
   const stamp = Date.parse(value);
   if (Number.isNaN(stamp)) return value;
   return new Intl.DateTimeFormat("en-US", {

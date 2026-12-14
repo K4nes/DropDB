@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Undo2 } from "lucide-react";
-import { LogoMark } from "@/components/shell/LogoMark";
+import { LogoLockup } from "@/components/shell/LogoMark";
 import { Button } from "@/components/ui/button";
 import { SAMPLE_CATALOG } from "@/lib/db/samples";
 import type { TabKey } from "@/lib/db/types";
@@ -91,12 +91,9 @@ export function Topbar({ screen }: TopbarProps = {}) {
               router.push("/");
             }}
             aria-label="DropDB home"
-            className="press -ml-1.5 flex shrink-0 items-center gap-2 rounded-control px-1.5 py-1"
+            className="press -ml-1.5 flex shrink-0 items-center rounded-control px-1.5 py-1"
           >
-            <LogoMark className="text-[var(--text-primary)]" />
-            <span className="hidden type-compact font-semibold tracking-[-0.01em] text-[var(--text-primary)] sm:inline">
-              DropDB
-            </span>
+            <LogoLockup hideWordmarkOnMobile />
           </button>
 
           {inWorkbench ? <DbSwitcher /> : null}

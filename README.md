@@ -1,58 +1,70 @@
-# DropDB
+<div align="center">
+  <img src="src/app/icon.svg" alt="DropDB" width="64" height="64" />
+  <h1>DropDB</h1>
+  <p>
+    <strong>Drop any <code>.sqlite</code>, <code>.db</code>, or <code>.csv</code> into your browser and turn it into a local-first interactive workbench.</strong><br />
+    Zero chat walls. Zero uploaded files. Zero rows sent to a server.
+  </p>
 
-**Drop any `.sqlite`, `.db`, or `.csv` into your browser and watch it become a local-first interactive workbench — zero chat walls, zero rows sent to a server.**
+  <p>
+    <a href="#privacy-first-architecture"><img src="https://img.shields.io/badge/SQLite-sql.js%20WASM-111216?style=flat&logo=sqlite&logoColor=white" alt="sql.js WASM" /></a>
+    <a href="#architecture"><img src="https://img.shields.io/badge/Generative%20UI-OpenUI%20Lang-111216?style=flat" alt="OpenUI Lang" /></a>
+    <a href="#privacy-first-architecture"><img src="https://img.shields.io/badge/Privacy-100%25%20Local%20Rows-1b4332?style=flat" alt="100% Local Rows" /></a>
+  </p>
 
-Burn The Chat · OpenUI Buildathon — **Application** track.
+  <p>
+    <a href="#key-capabilities">Capabilities</a> ·
+    <a href="#privacy-first-architecture">Privacy Model</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="#quick-start">Quick Start</a>
+  </p>
+</div>
 
-Design tokens: [tokens.css](tokens.css)
+<p align="center">
+  <img src="public/product-overview.png" alt="DropDB workbench showing messy_crm.sqlite with KPI figures, ARR by plan chart, and editable enterprise accounts table" width="100%" />
+</p>
 
 ---
 
-## What it does
+## Overview
 
-Drop a database file. DropDB reads its schema, streams a tailored four-tab workbench (`Overview`,
-`Explorer`, `Cleanup`, `Schema`), and hydrates every widget with SQL it runs **in your browser**.
+**DropDB** is a local-first database workbench built for the **Burn the Chat · OpenUI Buildathon** (*Application* track).
 
-There is no chat transcript. Every widget is a live query result: charts, KPI cards, tables, filter
-chips, and cleanup cards all bind to SQL, and all of them re-run locally when you click, filter, sort,
-or edit.
+Drop a SQLite database or CSV file and DropDB inspects its schema inside a browser Web Worker, streams a tailored four-tab interface (**Overview**, **Explorer**, **Cleanup**, **Schema**) via OpenUI Lang, and hydrates every chart, KPI, table, filter, and cleanup diff by executing SQL **locally in WebAssembly**.
 
-Nothing in the app uploads a file. The server never receives a row.
+Instead of conversing with a chatbot about your data, the interface itself *is* the workspace — live, cross-filterable, editable, and exportable without a single row ever leaving your machine.
 
 ---
 
-## Privacy-first architecture
+## Key Capabilities
 
-The boundary is enforced in three places.
+- **Drop-to-Workbench Ingestion** — Open `.sqlite`, `.sqlite3`, `.db`, or `.csv` files up to **100 MB** directly in the browser (`sql.js` WASM + PapaParse) with automatic CSV type inference, quoted/spaced identifier support, and three bundled sample databases ready in one click.
+- **Streaming Generative UI (`@openuidev/react-lang`)** — `POST /api/workbench` streams an OpenUI Lang program composed of 8 custom components (`Workspace`, `FilterBar`, `KpiCard`, `SqlChart`, `SqlTable`, `MutationCard`, `SchemaMap`, `SqlDrawer`). Multi-chart layouts automatically arrange into aligned equal-height chart bands above full-width tables.
+- **Sub-20 ms Local Cross-Filtering** — Clicking any bar, toggling a filter chip, picking a date range, or searching re-runs parameterized SQLite queries in the worker with zero LLM round-trip.
+- **Safe Cleanup Mutations & Snapshot Undo** — Proposed `UPDATE` / `DELETE` statements dry-run inside `SAVEPOINT … ROLLBACK` to preview a `Before | After` diff and affected row count before touching data. Destructive actions require hold-to-confirm, and every applied change snapshots the database (`Uint8Array`) for step-by-step **Undo**, **Restore**, **Undo latest**, or **Discard all**.
+- **Inline Editing, SQL Inspector & Export** — Edit cells directly in tables (`UPDATE … WHERE rowid = …`), inspect or rewrite any widget's backing SQL live in the bottom dock, and export a real modified binary `.sqlite` (`db.export()`) or filtered `.csv`.
+- **In-Place Reshaping & One-Retry SQL Repair** — Use the Action Bar to add charts, adjust metrics, or scan for anomalies without resetting your session. If a generated SQL query fails locally, DropDB sends `{ error, badSql, schemaSummary }` to `/api/sql-fix` once, validates the patch, and retries safely.
+- **Keyless / Offline Mode** — Works with zero API keys. When no LLM provider is configured or reachable, DropDB falls back to `buildFallbackProgram()`, a deterministic local workbench with full querying, filtering, editing, undo, and export.
 
-**1. Parsing and querying stay in the browser.** Uploaded SQLite and CSV files are opened by
-`sql.js` (SQLite compiled to WebAssembly) inside a dedicated Web Worker
-(`src/workers/sqlite.worker.ts`). CSV files are parsed by PapaParse in that same worker and bulk
-inserted into an in-memory table. The worker exposes one typed RPC surface: `openDb`, `importCsv`,
-`getSchemaSummary`, `execQuery`, `dryRunMutation`, `applyMutation`, `restoreSnapshot`, `exportDb`.
+---
 
-**2. Only schema and aggregates cross the network.** `getSchemaSummary()` reads `sqlite_master` DDL,
-`PRAGMA table_info`, and `PRAGMA foreign_key_list`, then computes per table and per column:
+## Privacy-First Architecture
 
-| Field | Contents |
-| --- | --- |
-| `ddl` | The literal `CREATE TABLE` statement |
-| `rowCount` | `COUNT(*)` per table |
-| `nullCount`, `distinctCount` | Aggregate counts per column |
-| `min`, `max` | Numeric, date, and ISO-date columns only; free text collapses to `null` |
-| `topValues` | At most 5 values, only when `distinctCount <= 15` |
+DropDB enforces a strict local-rows boundary at three layers:
 
-Those summaries are the only payloads sent to `/api/workbench` and `/api/sql-fix`. Zero raw rows,
-zero samples, zero emails.
+1. **All parsing and execution stay in the browser.** Files are opened inside a dedicated Web Worker ([`src/workers/sqlite.worker.ts`](src/workers/sqlite.worker.ts)) running `sql.js` (SQLite compiled to WASM) and PapaParse over a typed RPC bridge (`openDb`, `importCsv`, `getSchemaSummary`, `execQuery`, `dryRunMutation`, `applyMutation`, `restoreSnapshot`, `exportDb`).
+2. **Only schema metadata and aggregate statistics cross the network.** `getSchemaSummary()` reads `sqlite_master` DDL, `PRAGMA table_info`, and `PRAGMA foreign_key_list`:
 
-**3. The server refuses row-shaped payloads.** The request schemas in `src/lib/openui/schema.ts`
-apply `.strict()` to every object, and `findForbiddenRowKey()` walks the entire request body before
-validation. A payload containing `rows`, `data`, `records`, `rawRows`, `sampleRows`, or `values`
-anywhere in the tree is rejected with `400 Bad Request` naming the offending path. `topValues` is the
-single allowed exception, and it is capped at 5 entries.
+   | Field | Sent to `/api/*` | Notes |
+   | --- | --- | --- |
+   | `ddl` | Yes | Literal `CREATE TABLE` statement |
+   | `rowCount` | Yes | `COUNT(*)` per table |
+   | `nullCount`, `distinctCount` | Yes | Aggregate column counts |
+   | `min`, `max` | Yes | Numeric and temporal columns only (`null` for free text) |
+   | `topValues` | Capped (≤ 5) | Only emitted for low-cardinality columns (`distinctCount <= 15`) |
+   | Raw rows, emails, PII, file bytes | **Never** | Always stay inside browser memory |
 
-The SQL repair path follows the same rule: it sends `{ error, badSql, schemaSummary }` and nothing
-else.
+3. **Server routes actively reject row-shaped payloads.** Zod request schemas in [`src/lib/openui/schema.ts`](src/lib/openui/schema.ts) enforce `.strict()` on every object, and `findForbiddenRowKey()` walks the request tree before validation—rejecting any body containing `rows`, `data`, `records`, `rawRows`, `sampleRows`, or `values` with `400 Bad Request`. Users can inspect the exact JSON payload anytime via **What's sent to AI**.
 
 ---
 
@@ -60,172 +72,117 @@ else.
 
 ```mermaid
 flowchart LR
-    File["Dropped .sqlite / .db / .csv"] --> Worker["Web Worker (sql.js WASM + PapaParse)"]
-    Worker -- "DDL + row counts + column stats (zero raw rows)" --> Api["Next.js route handlers (/api/workbench, /api/sql-fix)"]
-    Api -- "schema-only prompt" --> Llm["LLM provider (Nebius Token Factory / OpenUI Cloud)"]
-    Llm -- "streamed OpenUI Lang program" --> Renderer["OpenUI renderer (8 workbench components)"]
-    Renderer -- "local SQL + :params, filters, SAVEPOINT dry runs" --> Worker
-    Worker -- "db.export()" --> Export["Binary .sqlite / filtered .csv"]
+    File["Dropped .sqlite / .db / .csv"] --> Worker["Web Worker\n(sql.js WASM + PapaParse)"]
+    Worker -- "DDL + row counts + column stats\n(zero raw rows)" --> Api["Next.js Route Handlers\n/api/workbench · /api/sql-fix"]
+    Api -- "Schema-only prompt" --> Llm["LLM Provider\nNebius Token Factory / OpenUI Cloud"]
+    Llm -- "Streamed OpenUI Lang" --> Renderer["OpenUI Renderer\n8 Workbench Components"]
+    Renderer -- "Local SQL + :params,\nSAVEPOINT dry runs" --> Worker
+    Worker -- "db.export() / CSV" --> Export["Updated .sqlite / .csv"]
 ```
 
-The renderer never receives data. It receives components whose props are SQL strings and `:param`
-names, so a workbench stays valid for any database with that schema.
+The renderer never receives table data from the server—only components parameterized with SQL strings and `:param` bindings, keeping every workbench live and reusable across any matching database.
 
 ---
 
-## Key capabilities
+## Sample Databases
 
-**Drop to workbench.** `.sqlite`, `.sqlite3`, `.db`, and `.csv`, up to 100 MB
-(`src/lib/sqlite/loader.ts`), with CSV type inference and quoted/spaced identifier support. Three bundled databases are one click away.
+Three ready-to-explore databases ship in [`public/samples/`](public/samples/):
 
-**Streaming generative UI.** `POST /api/workbench` streams an OpenUI Lang program from Nebius Token
-Factory or OpenUI Cloud (`@openuidev/react-lang`). Eight custom components are registered in
-`src/components/openui/registry.tsx`: `Workspace`, `FilterBar`, `KpiCard`, `SqlChart`, `SqlTable`,
-`MutationCard`, `SchemaMap`, `SqlDrawer`. When the provider is unconfigured, offline, or failing,
-`buildFallbackProgram()` renders a deterministic workbench from the schema alone.
-
-**Sub-20 ms cross-filtering.** Clicking a chart mark, toggling a filter chip, choosing a date range,
-or typing a search re-queries SQLite in the worker. No LLM round-trip, no spinner.
-
-**Safe cleanup mutations with undo.** Every proposed write runs inside `SAVEPOINT … ROLLBACK` first
-and shows a `Before | After` diff with an affected-row count. High-risk actions use hold-to-confirm.
-Applying a change stores a `Uint8Array` snapshot of the whole database, so the `Session Bar` can
-`Undo`, `Restore`, `Undo latest`, or `Discard all`. Cells edit inline through real
-`UPDATE … WHERE rowid = …` statements. Export writes a real binary `.sqlite` via `db.export()`, or a
-filtered `.csv`.
-
-**In-place reshaping and one-retry SQL repair.** The Action Bar sends
-`{ schemaSummary, currentProgram, instruction }` to `/api/workbench`, so natural language adds views
-or rearranges the canvas without leaving it. If a generated statement fails locally, DropDB sends the
-error, the statement, and the schema to `/api/sql-fix` exactly once, validates the patched SQL, and
-retries. A second failure shows a calm inline state instead of looping.
+| Sample | File | Tables | Highlights |
+| --- | --- | --- | --- |
+| **Messy SaaS CRM** | `messy_crm.sqlite` | `accounts`, `contacts`, `invoices` | Duplicate emails, `NULL` ARR, mixed casing, orphan contacts, safe cleanup & undo |
+| **E-commerce store** | `ecommerce.sqlite` | `customers`, `products`, `orders`, `order_items` | Multi-table joins, revenue charts, status & channel cross-filtering |
+| **Personal finance** | `finances.sqlite` | `accounts`, `categories`, `budgets`, `transactions` | Private local analysis across budgets, spending categories, and uncategorized rows |
 
 ---
 
-## Sample databases
+## Quick Start
 
-| File | Tables | What it demonstrates |
-| --- | --- | --- |
-| `public/samples/messy_crm.sqlite` | `accounts`, `contacts`, `invoices` | Duplicate emails, `NULL` ARR, mixed casing, orphan contacts — cleanup and rollback |
-| `public/samples/ecommerce.sqlite` | `customers`, `products`, `orders`, `order_items` | Joins, revenue trends, status and channel filters |
-| `public/samples/finances.sqlite` | `accounts`, `categories`, `budgets`, `transactions` | Monthly budgets, category spend, uncategorized rows |
+### Prerequisites
 
----
+- **Node.js 20.9+**
 
-## Tech stack
-
-| Layer | Package | Version |
-| --- | --- | --- |
-| Framework | `next` | 16.5.1 |
-| UI runtime | `react`, `react-dom` | 19.3.1 |
-| Generative UI | `@openuidev/react-lang` | ^1.3.0 |
-| OpenUI companion UI | `@openuidev/react-ui` | ^0.20.3 |
-| Local SQLite | `sql.js` | ^1.17.0 |
-| CSV parsing | `papaparse` | ^5.7.2 |
-| Charts | `recharts` | ^3.11.3 |
-| Data grid | `@tanstack/react-table` | ^8.21.3 |
-| Client state | `zustand` | ^4.5.7 |
-| Request validation | `zod` | ^4.6.7 |
-| Icons | `lucide-react` | ^1.91.0 |
-| Styling | `tailwindcss`, `@tailwindcss/turbopack` | 4.3.3 |
-| Language | `typescript` | ^5 |
-| Lint | `eslint`, `eslint-config-next` | ^10, 16.5.1 |
-
-`next.config.ts` enables `cacheComponents`, `partialPrefetching`, a Turbopack CSS rule for Tailwind 4,
-and explicit response headers for `/sql-wasm.wasm` (`application/wasm`, immutable) and `/samples/*`
-(`application/vnd.sqlite3`).
-
----
-
-## Local setup
-
-Requires Node.js 20.9 or newer (`next` engines).
+### Install & Run
 
 ```bash
+git clone https://github.com/K4nes/DropDB.git
+cd DropDB
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000` and drop `public/samples/messy_crm.sqlite`, or pick a sample card.
+Open [`http://localhost:3000`](http://localhost:3000) and drop any `.sqlite`, `.db`, or `.csv` file—or open one of the bundled samples.
 
-`public/sql-wasm.wasm` is committed, so the worker loads `/sql-wasm.wasm` immediately. Run
-`npm run copy:wasm` after upgrading `sql.js` to refresh that file.
+> **Note:** `public/sql-wasm.wasm` is committed so the worker boots immediately. Run `npm run copy:wasm` after upgrading `sql.js`.
+
+### Environment Variables
+
+Configure `.env.local` (copied from [`.env.example`](.env.example)):
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `LLM_PROVIDER` | No | `nebius` | `nebius` (OpenAI-compatible) or `openui` (OpenUI Cloud) |
+| `NEBIUS_API_KEY` | For `nebius` | — | Nebius Token Factory API key |
+| `NEBIUS_BASE_URL` | No | `https://api.tokenfactory.us-north1.nebius.com/v1/` | OpenAI-compatible base URL |
+| `NEBIUS_MODEL` | No | `deepseek-ai/DeepSeek-V4.1-Flash-1017` | Model ID |
+| `OPENUI_BASE_URL` | For `openui` | — | OpenUI Cloud endpoint |
+| `OPENUI_MODEL` | For `openui` | — | OpenUI model ID |
+| `OPENUI_API_KEY` | For `openui` | — | OpenUI Cloud API key |
+
+Leaving API keys empty runs DropDB in **offline / keyless mode** (`/api/workbench` responds `503` with `X-DropDB-Provider: fallback`, and the client renders the deterministic local workbench). Only AI reshaping and SQL self-repair require a configured provider.
 
 ### Scripts
 
-| Command | Purpose |
+| Command | Description |
 | --- | --- |
-| `npm run dev` | Start Next.js in development |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run copy:wasm` | Copy `sql-wasm.wasm` from `node_modules/sql.js/dist` into `public/` |
-
-### Environment variables
-
-Copy `.env.example` to `.env.local`. The file is gitignored; `.env.example` is the committed
-template.
-
-| Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| `LLM_PROVIDER` | no | `nebius` | `nebius` or `openui`; any other value resolves to Nebius |
-| `NEBIUS_API_KEY` | yes for `nebius` | — | Token Factory API key |
-| `NEBIUS_BASE_URL` | no | `https://api.tokenfactory.us-north1.nebius.com/v1/` | OpenAI-compatible base URL |
-| `NEBIUS_MODEL` | no | `deepseek-ai/DeepSeek-V4.1-Flash-1017` | Model id |
-| `OPENUI_BASE_URL` | yes for `openui` | — | OpenUI Cloud endpoint |
-| `OPENUI_MODEL` | yes for `openui` | — | OpenUI model id |
-| `OPENUI_API_KEY` | yes for `openui` | — | OpenUI Cloud key |
-
-Provider selection lives in `src/app/api/workbench/route.ts` and `src/app/api/sql-fix/route.ts`.
-`LLM_PROVIDER=openui` needs all three `OPENUI_*` values; if any is empty the route answers `503`.
-
-### Offline and keyless mode
-
-DropDB works without an API key. When no provider is configured, or the upstream call fails,
-`/api/workbench` responds `503` with `X-DropDB-Provider: fallback` and the client renders
-`buildFallbackProgram()` — a deterministic workbench built from the schema summary. Every local
-feature still works: filtering, charts, tables, cell edits, cleanup dry runs, undo, and export. SQL
-self-healing is the only capability that needs a provider.
+| `npm run dev` | Start Next.js development server (Turbopack) |
+| `npm run build` | Build production bundle |
+| `npm run start` | Serve production build |
+| `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
+| `npm run lint` | Run ESLint |
+| `npm run copy:wasm` | Copy `sql-wasm.wasm` from `node_modules/sql.js/dist` to `public/` |
 
 ---
 
-## Checks
+## Project Structure
 
-```bash
-npx tsc --noEmit
-npm run lint
-npm run build
+```text
+.
+├── public/
+│   ├── logo.svg                  # Standalone monochrome SVG brand mark
+│   ├── product-overview.png      # 2× retina workbench preview
+│   ├── sql-wasm.wasm             # SQLite WebAssembly binary
+│   └── samples/                  # Bundled .sqlite sample databases
+├── src/
+│   ├── app/
+│   │   ├── api/workbench/        # Schema-only OpenUI Lang streaming route
+│   │   ├── api/sql-fix/          # One-retry SQL repair route
+│   │   ├── workbench/            # /workbench route and layout
+│   │   ├── globals.css           # Tailwind 4 theme mappings & component utilities
+│   │   ├── icon.svg              # App icon / favicon
+│   │   └── page.tsx              # Landing drop route
+│   ├── components/
+│   │   ├── landing/              # DropLanding & SampleDeepLink
+│   │   ├── openui/               # 8 OpenUI components + library registry
+│   │   ├── shell/                # PageShell, Topbar, LogoMark / LogoLockup
+│   │   ├── ui/                   # Base Button & Select primitives
+│   │   └── workbench/            # Overview, Explorer, Cleanup, Schema, IntentCanvas, ActionBar
+│   ├── hooks/                    # useLocalSql reactive query & self-heal hook
+│   ├── lib/
+│   │   ├── db/                   # Sample catalog & fixture builders
+│   │   ├── openui/               # Prompt, strict request schemas, streaming, fallback, repair
+│   │   ├── sqlite/               # Worker RPC client, loader, CSV import, introspection, spec builder
+│   │   ├── export.ts             # Binary .sqlite & CSV downloads
+│   │   └── format.ts             # Number, currency, percent, and date/year formatters
+│   ├── store/workbench.ts        # Zustand store (session, filters, mutations, snapshots)
+│   └── workers/sqlite.worker.ts  # Dedicated sql.js + PapaParse Web Worker
+├── docs/DESIGN.md                # Obsidian Studio visual & interaction system notes
+└── tokens.css                    # Single source of truth for OKLCH design tokens
 ```
 
 ---
 
-## Deploying to Vercel
+## License
 
-1. Push this repository to GitHub.
-2. In Vercel, choose **Add New → Project** and import the repository.
-3. Keep the detected framework preset **Next.js**. No `vercel.json` is required.
-4. Add environment variables for **Production** and **Preview**:
-   - `LLM_PROVIDER=nebius` and `NEBIUS_API_KEY=…` (optional: `NEBIUS_BASE_URL`, `NEBIUS_MODEL`), or
-   - `LLM_PROVIDER=openui` and all three of `OPENUI_BASE_URL`, `OPENUI_MODEL`, `OPENUI_API_KEY`.
-5. Deploy. After changing any environment variable, redeploy so route handlers pick it up.
-6. Open the deployment and load a sample database to confirm the workbench renders.
-
-`public/sql-wasm.wasm` ships as a static asset, so no cross-origin isolation headers are needed.
-
----
-
-## Project layout
-
-```
-src/app/                 Routes: page shell, /api/workbench, /api/sql-fix
-src/components/openui/   The 8 registered workbench components and registry
-src/components/workbench/ Views: Overview, Explorer, Cleanup, Schema, ActionBar
-src/lib/sqlite/          Worker client, loader, CSV ingestion, introspection, types
-src/lib/openui/          Prompt, request schema, stream client, fallback builder, repair
-src/lib/db/              In-memory sample fixtures and workbench specs
-src/store/workbench.ts   Zustand store: filters, sessions, mutations, snapshots
-src/workers/             sql.js Web Worker
-public/samples/          Bundled .sqlite databases
-```
+Licensed under the [MIT License](LICENSE).

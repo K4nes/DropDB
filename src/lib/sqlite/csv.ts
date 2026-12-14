@@ -35,7 +35,7 @@ const INTEGER_RE = /^[+-]?\d+$/;
 const NUMERIC_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 const NUMERIC_TYPE_RE = /(INT|REAL|NUM|DEC|FLOAT|DOUBLE|BOOL)/i;
 const DATE_TYPE_RE = /(DATE|TIME)/i;
-const DATE_NAME_RE = /(^|_|\s)(date|time|month|year|day)$|_at$/i;
+const DATE_NAME_RE = /(^|_|\s)(date|time|month|day)$|_at$/i;
 const ISO_DATE_RE = /^\d{4}-\d{2}(-\d{2})?/;
 const STATS_CHUNK_SIZE = 100;
 

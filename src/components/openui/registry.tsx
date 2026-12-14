@@ -482,11 +482,25 @@ function WorkspaceWidget({ props, renderNode }: ComponentRenderProps<z.infer<typ
 
   const charts = props.charts ?? [];
   const tables = props.tables ?? [];
-  const primaryChart = charts[0];
-  const primaryTable = tables[0];
-  const extraCharts = charts.slice(1);
-  const extraTables = tables.slice(1);
+  const streaming = status === "streaming";
   const fbMeta = readFilterBarMeta(props.filterBar);
+
+  // One chart beside the primary table keeps the classic canvas; two or more charts need their own band.
+  const layout =
+    charts.length >= 2
+      ? "chart-band"
+      : charts.length === 1
+        ? tables.length > 0 || streaming
+          ? "pair"
+          : "chart-only"
+        : tables.length === 0
+          ? "pair"
+          : "tables-only";
+
+  const chartBandCols =
+    charts.length === 2 || charts.length === 4
+      ? "grid-cols-1 md:grid-cols-2"
+      : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
 
   return (
     <FilterBarMetaContext.Provider value={fbMeta}>
@@ -505,38 +519,51 @@ function WorkspaceWidget({ props, renderNode }: ComponentRenderProps<z.infer<typ
           )}
         </div>
 
-        <div className="mt-10 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-          <div className="min-w-0" data-panel="charts">
-            {primaryChart !== undefined ? renderNode(primaryChart) : (
-              <PanelSkeleton variant="chart" animated={status === "streaming"} />
-            )}
-          </div>
-          <div className="min-w-0" data-panel="tables">
-            {primaryTable !== undefined ? renderNode(primaryTable) : (
-              <PanelSkeleton variant="table" animated={status === "streaming"} />
-            )}
-          </div>
-        </div>
+        {layout === "pair" ? (
+          <>
+            <div className="mt-10 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+              <div className="flex min-w-0 flex-col" data-panel="charts">
+                {charts[0] !== undefined ? renderNode(charts[0]) : (
+                  <PanelSkeleton variant="chart" animated={streaming} />
+                )}
+              </div>
+              <div className="flex min-w-0 flex-col" data-panel="tables">
+                {tables[0] !== undefined ? renderNode(tables[0]) : (
+                  <PanelSkeleton variant="table" animated={streaming} />
+                )}
+              </div>
+            </div>
 
-        {extraCharts.length > 0 ? (
+            {tables.length > 1 ? (
+              <div className="mt-4 grid grid-cols-1 gap-4" data-panel="extra-tables">
+                {renderNode(tables.slice(1))}
+              </div>
+            ) : null}
+          </>
+        ) : null}
+
+        {layout === "chart-band" || layout === "chart-only" ? (
           <div
-            className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 [&>section]:min-h-[320px]"
-            data-panel="extra-charts"
+            className={
+              layout === "chart-only"
+                ? "mt-10 grid grid-cols-1 items-stretch gap-4 [&>section]:min-h-[320px]"
+                : `mt-10 grid items-stretch gap-4 [&>section]:min-h-[320px] ${chartBandCols}`
+            }
+            data-panel="charts"
           >
-            {renderNode(extraCharts)}
+            {renderNode(charts)}
           </div>
         ) : null}
 
-        {extraTables.length > 0 ? (
-          <div
-            className={
-              extraTables.length === 1
-                ? "mt-4 grid grid-cols-1 gap-4"
-                : "mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2"
-            }
-            data-panel="extra-tables"
-          >
-            {renderNode(extraTables)}
+        {layout === "chart-band" && tables.length > 0 ? (
+          <div className="mt-4 grid grid-cols-1 gap-4" data-panel="tables">
+            {renderNode(tables)}
+          </div>
+        ) : null}
+
+        {layout === "tables-only" ? (
+          <div className="mt-10 grid grid-cols-1 gap-4" data-panel="tables">
+            {renderNode(tables)}
           </div>
         ) : null}
       </div>
@@ -702,7 +729,8 @@ function SqlTableWidget({ props }: ComponentRenderProps<z.infer<typeof tableProp
   const specColumns = specTable?.columns ?? [];
   const returned = query.columns.filter((column) => column !== "__rowid");
   const keepSpecColumns =
-    specColumns.length > 0 && specColumns.every((column) => returned.includes(column.key));
+    specColumns.length > 0 &&
+    specColumns.every((column) => column.width !== undefined && returned.includes(column.key));
   const columns: TableColumn[] = keepSpecColumns
     ? (specColumns as TableColumn[])
     : deriveColumns(query.columns, query.data, specColumns);
