@@ -474,6 +474,8 @@ export function LocalHealthPanel({ hasMutations = false }: { hasMutations?: bool
 function WorkspaceWidget({ props, renderNode }: ComponentRenderProps<z.infer<typeof workspaceProps>>) {
   const tab = useWorkbench((state) => state.tab);
   const status = useWorkbench((state) => state.openUiStatus);
+  const fileLabel = useWorkbench((state) => state.fileLabel);
+  const schema = useWorkbench((state) => state.workerSchema);
 
   if (tab === "explorer") return <ExplorerView />;
   if (tab === "schema") return <SchemaView />;
@@ -500,18 +502,40 @@ function WorkspaceWidget({ props, renderNode }: ComponentRenderProps<z.infer<typ
 
   return (
     <FilterBarMetaContext.Provider value={fbMeta}>
-      <div className="space-y-6" aria-busy={status === "streaming"}>
-        <ActionBar />
-        {props.filterBar !== undefined ? renderNode(props.filterBar) : <FilterBar />}
+      <div className="flex min-h-[calc(100dvh-150px)] flex-col" aria-busy={status === "streaming"}>
+        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-5">
+          <div className="min-w-0">
+            <h1 className="truncate type-heading text-[1.125rem] font-medium text-[var(--text-primary)]">
+              {props.title}
+            </h1>
+            <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="fact">
+                file <b>{fileLabel ?? "database"}</b>
+              </span>
+              <span className="fact">
+                tables <b>{fmtNumber(schema?.tables.length ?? 0)}</b>
+              </span>
+              <span className="fact">
+                rows <b>{fmtNumber(schema?.totalRows ?? 0)}</b>
+              </span>
+              <span className="fact">kept in your browser</span>
+            </p>
+          </div>
+        </header>
 
-        <div className="kpi-strip grid grid-cols-2 gap-6 pt-1 lg:grid-cols-4 lg:gap-8">
+        <ActionBar />
+
+        <div className="mt-4">
+          {props.filterBar !== undefined ? renderNode(props.filterBar) : <FilterBar />}
+        </div>
+
+        <div className="kpi-strip mt-6 grid grid-cols-2 gap-x-6 gap-y-7 border-y border-[var(--border-hairline)] py-5 lg:grid-cols-4 lg:gap-x-0">
           {props.kpis.length > 0 ? renderNode(props.kpis) : (
             <KpiSkeletonStrip animated={status === "streaming"} />
           )}
         </div>
 
-        {/* Hero row keeps the locked 5fr / 7fr split for the primary chart and table. */}
-        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="mt-5 grid flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
           <div className="min-w-0" data-panel="charts">
             {primaryChart !== undefined ? renderNode(primaryChart) : (
               <PanelSkeleton variant="chart" animated={status === "streaming"} />
@@ -524,10 +548,9 @@ function WorkspaceWidget({ props, renderNode }: ComponentRenderProps<z.infer<typ
           </div>
         </div>
 
-        {/* Additional generated charts and tables lay out in a balanced 2-column horizontal grid. */}
         {extraCharts.length > 0 ? (
           <div
-            className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>section]:min-h-[320px]"
+            className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 [&>section]:min-h-[320px]"
             data-panel="extra-charts"
           >
             {renderNode(extraCharts)}
@@ -538,8 +561,8 @@ function WorkspaceWidget({ props, renderNode }: ComponentRenderProps<z.infer<typ
           <div
             className={
               extraTables.length === 1
-                ? "grid grid-cols-1 gap-4"
-                : "grid grid-cols-1 gap-4 lg:grid-cols-2"
+                ? "mt-4 grid grid-cols-1 gap-4"
+                : "mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2"
             }
             data-panel="extra-tables"
           >
@@ -726,7 +749,7 @@ function SqlTableWidget({ props }: ComponentRenderProps<z.infer<typeof tableProp
       tableName={tableName}
       data={query.data}
       columns={columns}
-      pageSize={Math.min(props.pageSize ?? 6, 6)}
+      pageSize={Math.min(props.pageSize ?? 8, 8)}
       editable={props.editable ?? false}
       loading={streaming || query.loading}
       error={query.error}

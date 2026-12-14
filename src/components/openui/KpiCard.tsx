@@ -42,29 +42,27 @@ export function KpiCard({
       }`}
       className="kpi group relative block w-full text-left"
     >
-      <span className="flex items-center gap-1.5 type-compact text-[var(--text-secondary)]">
+      <span className="flex items-center gap-1.5 type-micro text-[var(--text-muted)]">
         {label}
         <Code2
-          size={12}
+          size={11}
           strokeWidth={1.75}
           aria-hidden
-          className="shrink-0 text-[var(--text-muted)] opacity-0 transition-opacity duration-150 motion-reduce:transition-none group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="shrink-0 opacity-0 transition-opacity duration-150 motion-reduce:transition-none group-hover:opacity-100 group-focus-visible:opacity-100"
         />
       </span>
 
-      <span className="num mt-2.5 block type-metric font-semibold leading-[1.05] tracking-[-0.035em] text-[var(--text-primary)]">
-        {value}
-      </span>
+      <span className="num mt-3 block type-metric font-medium text-[var(--text-primary)]">{value}</span>
 
-      <span className="mt-2 flex h-[18px] items-center gap-1.5 type-micro">
+      <span className="mt-2.5 flex h-4 items-center gap-1.5 type-micro">
         {statusText !== null ? (
           <span className="truncate text-[var(--text-muted)]">{statusText}</span>
         ) : delta !== null ? (
           <>
             {delta >= 0 ? (
-              <TrendingUp size={12} strokeWidth={2} aria-hidden className="text-[var(--safe)]" />
+              <TrendingUp size={11} strokeWidth={2} aria-hidden className="text-[var(--safe)]" />
             ) : (
-              <TrendingDown size={12} strokeWidth={2} aria-hidden className="text-[var(--danger)]" />
+              <TrendingDown size={11} strokeWidth={2} aria-hidden className="text-[var(--danger)]" />
             )}
             <span className={cn("num", delta >= 0 ? "text-[var(--safe)]" : "text-[var(--danger)]")}>
               {fmtPercent(delta)}
@@ -79,7 +77,7 @@ export function KpiCard({
       <span
         aria-hidden
         className={cn(
-          "kpi-tip pointer-events-none absolute top-[calc(100%+10px)] z-30 hidden w-[300px] rounded-panel border border-transparent bg-[var(--bg-elevated)] px-3 py-2.5 text-left shadow-[var(--shadow-popover)] sm:block",
+          "kpi-tip pointer-events-none absolute top-[calc(100%+10px)] z-30 hidden w-[300px] rounded-panel border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2.5 text-left shadow-[var(--shadow-popover)] sm:block",
           align === "right" ? "right-0" : "left-0",
         )}
       >

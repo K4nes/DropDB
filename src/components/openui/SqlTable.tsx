@@ -160,22 +160,16 @@ export function SqlTable({
       className="panel flex h-full flex-col overflow-hidden rounded-card"
       data-table={tableName}
     >
-      <header className="flex min-h-[46px] shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1 px-4 py-2">
+      <header className="flex min-h-[52px] shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-[var(--border-hairline)] px-5 py-2">
         <h2
-          className="min-w-0 truncate type-heading font-medium tracking-[-0.01em] text-[var(--text-primary)]"
+          className="min-w-0 truncate type-heading font-medium text-[var(--text-primary)]"
           title={title}
         >
           {title}
         </h2>
-        <span className="num font-mono type-micro text-[var(--text-muted)]">{fmtNumber(shownTotal)}</span>
-        {editable && onEdit !== undefined ? (
-          <>
-            <span className="vsep hidden shrink-0 sm:inline-block" aria-hidden />
-            <span className="hidden shrink-0 type-micro text-[var(--text-muted)] sm:inline">
-              Click any cell to edit
-            </span>
-          </>
-        ) : null}
+        <span className="num font-mono type-micro text-[var(--text-muted)]">
+          {fmtNumber(shownTotal)} rows
+        </span>
         {actions ? <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div> : null}
       </header>
 

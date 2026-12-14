@@ -47,7 +47,6 @@ export function formatKpi(value: number | null, format: SqlKpiSpec["format"]): s
   return fmtNumber(Math.round(value));
 }
 
-/** Fills any `:placeholder` the widget SQL references so an edited query still runs. */
 export function withParamDefaults(sql: string, params: SqlParams): SqlParams {
   const next: SqlParams = { ...params };
   for (const match of sql.matchAll(/:([a-z_][\w]*)/gi)) {
@@ -165,6 +164,8 @@ export function OverviewView() {
   const toggleDimension = useWorkbench((state) => state.toggleDimension);
   const editCell = useWorkbench((state) => state.editCell);
   const resetFilters = useWorkbench((state) => state.resetFilters);
+  const fileLabel = useWorkbench((state) => state.fileLabel);
+  const workerSchema = useWorkbench((state) => state.workerSchema);
 
   const params = spec ? buildFilterParams(spec, filters) : {};
   const chartParams = spec ? buildFilterParams(spec, filters, { omitDimension: true }) : {};
@@ -214,25 +215,57 @@ export function OverviewView() {
     filters.query !== "";
 
   return (
-    <div className="space-y-6">
-      <ActionBar />
-      <FilterBar />
+    <div className="flex min-h-[calc(100dvh-150px)] flex-col">
+      {/* The page states what is loaded before it asks anything of you. */}
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-5">
+        <div className="min-w-0">
+          <h1 className="truncate type-heading text-[1.125rem] font-medium text-[var(--text-primary)]">
+            {spec.name}
+          </h1>
+          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="fact">
+              file <b>{fileLabel ?? spec.file ?? "database"}</b>
+            </span>
+            <span className="fact">
+              tables <b>{fmtNumber(workerSchema?.tables.length ?? 0)}</b>
+            </span>
+            <span className="fact">
+              rows <b>{fmtNumber(workerSchema?.totalRows ?? 0)}</b>
+            </span>
+            <span className="fact">kept in your browser</span>
+          </p>
+        </div>
+      </header>
 
-      <div className="kpi-strip grid grid-cols-2 gap-6 pt-1 lg:grid-cols-4 lg:gap-8">
+      <ActionBar />
+
+      <div className="mt-4">
+        <FilterBar />
+      </div>
+
+      <div className="kpi-strip mt-6 grid grid-cols-2 gap-x-6 gap-y-7 border-y border-[var(--border-hairline)] py-5 lg:grid-cols-4 lg:gap-x-0">
         {spec.kpis.map((kpi, index) => (
-          <LiveKpiCard
+          <div
             key={kpi.id}
-            spec={kpi}
-            params={params}
-            prevParams={prevParams}
-            showDelta={showDelta}
-            align={index === spec.kpis.length - 1 ? "right" : "left"}
-            primaryTable={spec.primaryTable}
-          />
+            className={
+              index === 0
+                ? "min-w-0"
+                : "min-w-0 lg:border-l lg:border-[var(--border-hairline)] lg:pl-6"
+            }
+          >
+            <LiveKpiCard
+              spec={kpi}
+              params={params}
+              prevParams={prevParams}
+              showDelta={showDelta}
+              align={index === spec.kpis.length - 1 ? "right" : "left"}
+              primaryTable={spec.primaryTable}
+            />
+          </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-5 grid flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <SqlChart
           title={spec.chart.title}
           type={spec.chart.type}
@@ -259,7 +292,7 @@ export function OverviewView() {
           tableName={spec.overviewTable.table}
           data={tableQuery.data}
           columns={columns}
-          pageSize={Math.min(spec.overviewTable.pageSize ?? 6, 6)}
+          pageSize={Math.min(spec.overviewTable.pageSize ?? 8, 8)}
           editable
           loading={tableQuery.loading}
           error={tableQuery.error}

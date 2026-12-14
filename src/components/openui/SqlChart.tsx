@@ -72,25 +72,22 @@ export function SqlChart({
   }));
   const max = chartData.reduce((peak, datum) => Math.max(peak, datum.value), 0);
   const min = chartData.reduce((floor, datum) => Math.min(floor, datum.value), 0);
-  const domainMax = max > 0 ? max * 1.45 : 1;
+  const domainMax = max > 0 ? max * 1.22 : 1;
   const domainMin = min < 0 ? min * 1.15 : 0;
   const formatValue = (value: number) =>
     format === "currency" ? fmtCompactMoney(value) : fmtNumber(value);
 
   return (
     <section className="panel flex h-full min-h-[320px] flex-col overflow-hidden rounded-card">
-      <header className="flex min-h-[46px] shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <h2 className="min-w-0 truncate type-heading font-medium tracking-[-0.01em] text-[var(--text-primary)]" title={title}>
+      <header className="flex min-h-[52px] shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[var(--border-hairline)] px-5 py-2">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h2 className="min-w-0 truncate type-heading font-medium text-[var(--text-primary)]" title={title}>
             {title}
           </h2>
           {active === null && !error && !healing && chartData.length > 0 ? (
-            <>
-              <span className="vsep hidden shrink-0 sm:inline-block" aria-hidden />
-              <span className="hidden shrink-0 type-micro text-[var(--text-muted)] sm:inline">
-                Click to filter
-              </span>
-            </>
+            <span className="hidden shrink-0 type-micro text-[var(--text-muted)] sm:inline">
+              click a bar to filter
+            </span>
           ) : null}
         </div>
         <Button tone="ghost" size="sm" onClick={onViewSql} className="shrink-0">
@@ -167,11 +164,10 @@ export function SqlChart({
                 />
                 <Bar
                   dataKey="value"
-                  barSize={chartData.length > 6 ? 16 : 26}
-                  radius={4}
-                  minPointSize={1}
+                  barSize={chartData.length > 6 ? 12 : 22}
+                  radius={2}
+                  minPointSize={2}
                   isAnimationActive={false}
-                  background={{ fill: "var(--chart-track)" }}
                   onClick={(entry: unknown) => {
                     const label = labelFromEntry(entry);
                     if (label) onToggle(label);
@@ -180,7 +176,13 @@ export function SqlChart({
                   {chartData.map((datum) => (
                     <Cell
                       key={datum.label}
-                      fill={active === datum.label ? "var(--accent)" : "var(--chart-idle)"}
+                      fill={
+                        active === datum.label
+                          ? "var(--accent)"
+                          : active === null
+                            ? "var(--chart-bar)"
+                            : "var(--chart-bar-muted)"
+                      }
                     />
                   ))}
                   <LabelList
@@ -193,14 +195,14 @@ export function SqlChart({
                       return (
                         <text
                           className="bar-value"
-                          x={negative ? x + width - 10 : x + width + 10}
+                          x={negative ? x + width - 8 : x + width + 8}
                           y={y + height / 2}
                           dominantBaseline="central"
                           textAnchor={negative ? "end" : "start"}
-                          fill="var(--text-secondary)"
-                          fontSize={12}
-                          fontFamily="var(--font-jetbrains-mono)"
-                          style={{ fontVariantNumeric: "tabular-nums" }}
+                          fill="var(--text-muted)"
+                          fontSize={11.5}
+                          fontFamily="var(--font-mono)"
+                          style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}
                         >
                           {formatValue(Number(value ?? 0))}
                         </text>

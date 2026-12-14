@@ -20,7 +20,6 @@ const FALLBACK_SUGGESTIONS: Suggestion[] = [
   { label: "Inspect schema", tab: "schema", generative: false },
 ];
 
-/** Plain navigation links never ask the model to reshape; everything else does. */
 const NAVIGATION_LABEL = /^(edit a row|browse\b|inspect( the)? schema)/i;
 
 function classify(entry: { label: string; tab: TabKey }): Suggestion {
@@ -66,7 +65,7 @@ export function ActionBar() {
           submit(value);
         }}
         aria-busy={reshaping || undefined}
-        className="flex h-10 items-center gap-2.5 rounded-panel border border-transparent bg-[var(--bg-surface)] pl-3 pr-1.5 shadow-[var(--shadow-surface)] focus-within:shadow-[0_0_0_2px_var(--accent)]"
+        className="flex h-10 items-center gap-2.5 rounded-control border border-[var(--border-input)] bg-[var(--bg-surface)] pl-3 pr-1.5 transition-colors duration-150 focus-within:border-[var(--accent)]"
       >
         {reshaping ? (
           <Loader2
@@ -76,7 +75,7 @@ export function ActionBar() {
             className="shrink-0 animate-spin text-[var(--text-muted)] motion-reduce:animate-none"
           />
         ) : (
-          <Sparkles size={14} strokeWidth={1.75} aria-hidden className="shrink-0 text-[var(--text-muted)]" />
+          <Sparkles size={13} strokeWidth={1.75} aria-hidden className="shrink-0 text-[var(--text-muted)]" />
         )}
 
         <input
@@ -109,7 +108,7 @@ export function ActionBar() {
             type="submit"
             aria-label="Run command"
             disabled={value.trim() === ""}
-            className="press flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-inner border border-transparent bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-[var(--shadow-border)] hover:text-[var(--text-primary)] disabled:opacity-40"
+            className="press flex h-7 w-7 shrink-0 items-center justify-center rounded-inner bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             <ArrowUp size={13} strokeWidth={2} aria-hidden />
           </button>
@@ -121,13 +120,12 @@ export function ActionBar() {
       </span>
 
       {reshapeError !== null ? (
-        <p role="alert" className="mt-2.5 px-0.5 type-micro text-[var(--danger)]">
+        <p role="alert" className="mt-2 type-micro text-[var(--danger)]">
           {reshapeError}
         </p>
       ) : null}
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-0.5">
-        <span className="type-micro text-[var(--text-muted)]">Try</span>
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         {suggestions.map((suggestion) => (
           <button
             key={`${suggestion.tab}-${suggestion.label}`}
@@ -141,34 +139,31 @@ export function ActionBar() {
               if (reshapeError !== null) clearReshapeError();
               setTab(suggestion.tab);
             }}
-            className="type-micro text-[var(--text-secondary)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline disabled:opacity-40"
+            className="press h-7 shrink-0 rounded-pill border border-[var(--border-hairline)] px-2.5 type-micro text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             {suggestion.label}
           </button>
         ))}
-        <span className="vsep" aria-hidden />
-        <button
-          type="button"
-          disabled={reshaping}
-          onClick={() => resetToIntent()}
-          className="type-micro text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline disabled:opacity-40"
-        >
-          Change focus
-        </button>
-        <span className="vsep" aria-hidden />
-        <button
-          type="button"
-          onClick={() => setSchemaModalOpen(true)}
-          className="type-micro text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline"
-        >
-          What&apos;s sent to AI
-        </button>
+        <div className="ml-auto flex shrink-0 items-center gap-3">
+          <button
+            type="button"
+            disabled={reshaping}
+            onClick={() => resetToIntent()}
+            className="type-micro text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline disabled:opacity-40"
+          >
+            Change focus
+          </button>
+          <button
+            type="button"
+            onClick={() => setSchemaModalOpen(true)}
+            className="type-micro text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline"
+          >
+            What&apos;s sent to AI
+          </button>
+        </div>
       </div>
 
-      <SchemaPayloadModal
-        open={schemaModalOpen}
-        onClose={() => setSchemaModalOpen(false)}
-      />
+      <SchemaPayloadModal open={schemaModalOpen} onClose={() => setSchemaModalOpen(false)} />
     </div>
   );
 }
