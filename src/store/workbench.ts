@@ -9,6 +9,7 @@ import { exportSqliteBinary, exportTableCsv } from "@/lib/export";
 import { buildFallbackProgram } from "@/lib/openui/fallback";
 import { parseOpenUiProgram } from "@/lib/openui/schema";
 import { streamWorkbenchProgram } from "@/lib/openui/stream";
+import { isCleanupIntent, resolveReshapeTab } from "@/lib/openui/tab-target";
 import { clearSqlRepairAttempts } from "@/hooks/useLocalSql";
 import { getSqliteClient } from "@/lib/sqlite/client";
 import { quoteIdent } from "@/lib/sqlite/introspect";
@@ -126,7 +127,7 @@ export interface WorkbenchState {
   generateFromIntent: (instruction: string, options?: { targetTab?: TabKey }) => Promise<boolean>;
   resetToIntent: () => void;
   regenerateWorkbench: (instruction?: string) => Promise<void>;
-  runActionCommand: (instruction: string) => Promise<boolean>;
+  runActionCommand: (instruction: string, options?: { targetTab?: TabKey }) => Promise<boolean>;
   cancelReshape: () => void;
   clearReshapeError: () => void;
   setOpenUiErrors: (errors: string[]) => void;
@@ -259,20 +260,6 @@ function initialFilters(): ActiveFilters {
     range: "all",
     query: "",
   };
-}
-
-/** Picks the tab an Action Bar command is really about, so the reshaped views are already open. */
-/** Only a prompt that opens with a cleanup verb sends the Intent Canvas to the Cleanup tab. */
-const CLEANUP_INTENT_RE = /^\s*(audit|clean|cleanup|dedup|fix|remove|delete|find duplicates|scan)/i;
-const CLEANUP_COMMAND_RE = /\b(?:dedup|duplicate|orphan|normaliz|clean|cleanup|missing|null|trim|fix|delete|remove)\w*\b/i;
-const SCHEMA_COMMAND_RE = /\b(?:schema|relat|foreign key|ddl)\w*\b/i;
-const EXPLORER_COMMAND_RE = /\b(?:edit|cell|browse|explore|row)\w*\b/i;
-
-function reshapeTab(instruction: string): TabKey {
-  if (CLEANUP_COMMAND_RE.test(instruction)) return "cleanup";
-  if (SCHEMA_COMMAND_RE.test(instruction)) return "schema";
-  if (EXPLORER_COMMAND_RE.test(instruction)) return "explorer";
-  return "overview";
 }
 
 /** A program is only worth showing when it parses into a complete `Workspace` root with no errors. */
@@ -1011,7 +998,7 @@ export const useWorkbench = create<WorkbenchState>()((set, get) => {
         trimmed === ""
           ? "Build a balanced overview workbench for this database using its primary tables and columns"
           : trimmed;
-      const targetTab = options?.targetTab ?? (CLEANUP_INTENT_RE.test(prompt) ? "cleanup" : "overview");
+      const targetTab = options?.targetTab ?? (isCleanupIntent(prompt) ? "cleanup" : "overview");
       const spec = state.workbenchSpec;
       const fallbackProgram = spec === null ? "" : buildFallbackProgram(spec);
 
@@ -1103,12 +1090,15 @@ export const useWorkbench = create<WorkbenchState>()((set, get) => {
         await get().generateFromIntent(trimmed);
         return;
       }
-      await get().runActionCommand(trimmed === "" ? "Rebuild this workbench cleanly" : trimmed);
+      await get().runActionCommand(
+        trimmed === "" ? "Rebuild this workbench cleanly" : trimmed,
+        trimmed === "" ? { targetTab: "overview" } : undefined,
+      );
     },
 
     setOpenUiErrors: (errors) => set({ openUiErrors: errors }),
 
-    runActionCommand: async (instruction) => {
+    runActionCommand: async (instruction, options) => {
       const trimmed = instruction.trim();
       if (trimmed === "") return false;
       const state = get();
@@ -1121,8 +1111,9 @@ export const useWorkbench = create<WorkbenchState>()((set, get) => {
       const generation = activeStreamSeq;
       const session = activeLoadSeq;
 
+      // The tab only moves once the new layout exists, so the Action Bar stays on screen mid-reshape.
       set({
-        tab: reshapeTab(trimmed),
+        ...(options?.targetTab !== undefined ? { tab: options.targetTab } : {}),
         reshaping: true,
         reshapeError: null,
         lastInstruction: trimmed,
@@ -1141,6 +1132,13 @@ export const useWorkbench = create<WorkbenchState>()((set, get) => {
 
         if (isRenderableProgram(streamed.program)) {
           set({
+            tab: resolveReshapeTab({
+              instruction: trimmed,
+              currentTab: get().tab,
+              targetTab: options?.targetTab,
+              previousProgram: state.openUiProgram,
+              nextProgram: streamed.program,
+            }),
             openUiProgram: streamed.program,
             openUiProvider: streamed.provider,
             openUiStatus: "ready",

@@ -46,13 +46,13 @@ export function ActionBar() {
 
   const statusMessage = reshaping ? "Updating workspace" : (reshapeError ?? announcement);
 
-  function submit(command: string) {
+  function submit(command: string, options?: { targetTab?: TabKey }) {
     const trimmed = command.trim();
     if (trimmed === "" || reshaping) return;
     if (reshapeError !== null) clearReshapeError();
     setValue("");
     setAnnouncement("");
-    void runActionCommand(trimmed).then((ok) => {
+    void runActionCommand(trimmed, options).then((ok) => {
       setAnnouncement(ok ? "Workspace updated" : "");
     });
   }
@@ -133,7 +133,7 @@ export function ActionBar() {
             disabled={suggestion.generative && reshaping}
             onClick={() => {
               if (suggestion.generative) {
-                submit(suggestion.label);
+                submit(suggestion.label, { targetTab: suggestion.tab });
                 return;
               }
               if (reshapeError !== null) clearReshapeError();

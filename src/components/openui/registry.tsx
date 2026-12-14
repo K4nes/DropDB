@@ -388,7 +388,7 @@ export function LocalHealthPanel({ hasMutations = false }: { hasMutations?: bool
     if (!canScan) return;
     // A visible layout reshapes in place, so a rescan never blanks the canvas.
     if (openUiProgram !== null) {
-      void runActionCommand(CLEANUP_PROMPT);
+      void runActionCommand(CLEANUP_PROMPT, { targetTab: "cleanup" });
       return;
     }
     void generateFromIntent(CLEANUP_PROMPT, { targetTab: "cleanup" });
