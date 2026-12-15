@@ -80,9 +80,9 @@ export function Topbar({ screen }: TopbarProps = {}) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
-      <div className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center gap-x-2 px-4 sm:h-12 sm:flex-nowrap sm:px-8">
-        <div className="flex h-12 min-w-0 flex-1 items-center gap-3 sm:h-full sm:flex-initial">
+    <header className="sticky top-0 z-40 h-[var(--topbar-height)] border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+      <div className="mx-auto flex h-full w-full max-w-[1360px] items-center gap-x-2 px-4 sm:px-8">
+        <div className="flex h-full min-w-0 flex-1 items-center gap-3 sm:flex-initial">
           <button
             type="button"
             onClick={() => {
@@ -103,7 +103,7 @@ export function Topbar({ screen }: TopbarProps = {}) {
           <>
             <nav
               aria-label="Workbench views"
-              className="scroll-slim order-3 flex h-10 min-w-0 basis-full items-stretch overflow-x-auto border-t border-[var(--border-hairline)] sm:order-none sm:ml-3 sm:h-12 sm:basis-auto sm:border-t-0"
+              className="ml-3 flex h-full min-w-0 items-stretch overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {TABS.map((item) => {
                 const active = tab === item.key;
@@ -114,7 +114,7 @@ export function Topbar({ screen }: TopbarProps = {}) {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setTab(item.key)}
                     className={cn(
-                      "relative flex h-full shrink-0 items-center gap-1.5 px-1.5 type-cell font-medium transition-colors duration-150 sm:px-2.5",
+                      "relative flex h-full shrink-0 items-center gap-1.5 px-1.5 type-cell font-medium sm:px-2.5",
                       active
                         ? "text-[var(--text-primary)]"
                         : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]",
@@ -125,7 +125,7 @@ export function Topbar({ screen }: TopbarProps = {}) {
                       <span className="num font-mono type-micro text-[var(--text-muted)]">{dirty}</span>
                     ) : null}
                     {active ? (
-                      <span className="absolute inset-x-1.5 bottom-0 h-[1.5px] rounded-full bg-[var(--text-primary)]" />
+                      <span className="absolute inset-x-1.5 bottom-0 h-0.5 bg-[var(--accent)]" />
                     ) : null}
                   </button>
                 );

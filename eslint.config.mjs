@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored skill scripts, gitignored at .gitignore:47 and not part of the app.
+    ".design-skills/**",
   ]),
 ]);
 

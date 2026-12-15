@@ -340,7 +340,7 @@ export function OverviewView() {
         ))}
       </div>
 
-      <div className="mt-10 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+      <div className="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <SqlChart
           title={spec.chart.title}
           type={spec.chart.type}

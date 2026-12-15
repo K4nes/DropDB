@@ -40,6 +40,14 @@ export function schemaToCards(schema: WorkerSchemaSummary | null): SchemaCard[] 
   });
 }
 
+/** Column types borrow the palette's type tokens: date, numeric, text, everything else meta. */
+function columnTypeTone(name: string, type: string): string {
+  if (/_at$|^created|^updated|date|time/i.test(name)) return "text-[var(--type-date)]";
+  if (/INT|REAL|NUM|DEC|FLOAT|DOUBLE|BOOL/i.test(type)) return "text-[var(--type-num)]";
+  if (/CHAR|CLOB|TEXT|STRING/i.test(type)) return "text-[var(--type-text)]";
+  return "text-[var(--type-meta)]";
+}
+
 export interface SchemaMapProps {
   cards: SchemaCard[];
   active: string;
@@ -58,7 +66,7 @@ export function SchemaMap({ cards, active, onSelect }: SchemaMapProps) {
             aria-pressed={isActive}
             onClick={() => onSelect(card.name)}
             className={cn(
-              "panel press rounded-card p-4 text-left transition-colors duration-150",
+              "panel press rounded-card p-4 text-left",
               "hover:bg-[var(--bg-elevated)]",
               isActive && "border-[var(--accent)] bg-[var(--bg-elevated)]",
             )}
@@ -87,7 +95,9 @@ export function SchemaMap({ cards, active, onSelect }: SchemaMapProps) {
                   >
                     {column.name}
                   </span>
-                  <span className="font-mono text-[var(--text-muted)]">{column.type.toLowerCase()}</span>
+                  <span className={cn("font-mono", columnTypeTone(column.name, column.type))}>
+                    {column.type.toLowerCase()}
+                  </span>
                   {column.pk ? <Cap>PK</Cap> : null}
                   {column.fk ? <Cap title={column.fk}>FK</Cap> : null}
                   {column.nullCount > 0 ? (

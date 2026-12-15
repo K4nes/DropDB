@@ -84,6 +84,11 @@ function formatCell(value: RowValue, column: TableColumn): ReactNode {
   return String(value);
 }
 
+/** Identifier columns read left aligned and mono, even when the column is flagged right. */
+function isKeyColumn(column: TableColumn): boolean {
+  return column.format === "mono" || column.key === "id" || column.key.endsWith("_id");
+}
+
 /** Width floor per column so wide tables scroll instead of collapsing into slivers. */
 function columnFloor(width: string | undefined): number {
   if (width === undefined) return 120;
@@ -206,14 +211,15 @@ export function SqlTable({
             <tr className="border-b border-[var(--border-hairline)]">
               {columns.map((column) => {
                 const sorted = table.getColumn(column.key)?.getIsSorted();
+                const rightAligned = column.align === "right" && !isKeyColumn(column);
                 return (
                   <th
                     key={column.key}
                     scope="col"
                     aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"}
                     className={cn(
-                      "h-[32px] px-2.5 first:pl-5 last:pr-5 type-micro font-normal text-[var(--text-muted)]",
-                      column.align === "right" && "text-right",
+                      "h-8 px-3 type-micro font-medium text-[var(--text-muted)]",
+                      rightAligned && "text-right",
                     )}
                   >
                     <button
@@ -221,7 +227,7 @@ export function SqlTable({
                       onClick={() => table.getColumn(column.key)?.toggleSorting(sorted === "asc")}
                       className={cn(
                         "-my-1 inline-flex h-8 max-w-full items-center gap-1 hover:text-[var(--text-secondary)]",
-                        column.align === "right" && "flex-row-reverse",
+                        rightAligned && "flex-row-reverse",
                       )}
                     >
                       <span className="truncate">{column.label}</span>
@@ -285,14 +291,18 @@ export function SqlTable({
                     {columns.map((column) => {
                       const value = original[column.key];
                       const isIssue = issue?.key === column.key;
+                      const keyColumn = isKeyColumn(column);
+                      const numericColumn =
+                        !keyColumn && (column.format === "currency" || column.format === "number");
                       return (
                         <td
                           key={column.key}
                           className={cn(
-                            "h-[36px] overflow-hidden px-2.5 first:pl-5 last:pr-5 type-cell text-[var(--text-secondary)]",
-                            column.align === "right" && "num text-right",
+                            "h-9 overflow-hidden px-3 type-cell text-[var(--text-secondary)]",
+                            !keyColumn && column.align === "right" && "num text-right",
                             column.strong && "font-medium text-[var(--text-primary)]",
                             column.format === "mono" && "font-mono type-micro",
+                            keyColumn && "font-mono",
                           )}
                         >
                           {isIssue ? (
@@ -318,7 +328,7 @@ export function SqlTable({
                               column={column}
                               onCommit={(next) => onEdit(rowId(original, rowIdKey, index), column.key, next)}
                             />
-                          ) : column.format === "currency" || column.format === "number" ? (
+                          ) : numericColumn ? (
                             <span className={cn("num", column.align === "right" && "block text-right")}>
                               {formatCell(value, column)}
                             </span>
@@ -327,7 +337,9 @@ export function SqlTable({
                               title={value === null ? "null" : String(value)}
                               className="block truncate"
                             >
-                              {formatCell(value, column)}
+                              {keyColumn && value !== null && value !== undefined
+                                ? String(value)
+                                : formatCell(value, column)}
                             </span>
                           )}
                         </td>
@@ -383,6 +395,8 @@ function EditableCell({ row, column, onCommit }: EditableCellProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const raw = row[column.key];
+  const keyColumn = isKeyColumn(column);
+  const numericColumn = !keyColumn && (column.format === "currency" || column.format === "number");
 
   function begin() {
     setDraft(raw === null ? "" : String(raw));
@@ -434,8 +448,9 @@ function EditableCell({ row, column, onCommit }: EditableCellProps) {
           }
         }}
         className={cn(
-          "h-[28px] w-full rounded-cap bg-[var(--bg-canvas)] px-1.5 text-base text-[var(--text-primary)] shadow-[0_0_0_2px_var(--accent)] outline-none sm:text-[0.8125rem]",
-          (column.format === "currency" || column.format === "number") && "num text-right font-mono",
+          "h-[28px] w-full rounded-cap bg-[var(--bg-canvas)] px-1.5 type-compact text-[var(--text-primary)] outline-none focus-visible:shadow-[var(--shadow-focus)]",
+          keyColumn && "font-mono",
+          numericColumn && "num text-right font-mono",
         )}
       />
     );
@@ -446,11 +461,14 @@ function EditableCell({ row, column, onCommit }: EditableCellProps) {
       type="button"
       onClick={begin}
       aria-label={`Edit ${column.label}`}
-      className="group/cell -mx-1.5 flex h-[26px] w-[calc(100%+12px)] items-center justify-between gap-1.5 rounded-cap px-1.5 text-left hover:bg-[var(--bg-subtle-fill)] focus-visible:bg-[var(--bg-subtle-fill)]"
+      className="group/cell -mx-3 flex h-[30px] w-[calc(100%+24px)] items-center justify-between gap-1.5 rounded-cap px-3 text-left hover:bg-[var(--bg-subtle-fill)] focus-visible:bg-[var(--bg-subtle-fill)]"
     >
       <span
         title={raw === null ? "null" : String(raw)}
-        className={cn("min-w-0 flex-1 truncate", column.align === "right" && "text-right")}
+        className={cn(
+          "min-w-0 flex-1 truncate",
+          !keyColumn && column.align === "right" && "text-right",
+        )}
       >
         {formatCell(raw, column)}
       </span>

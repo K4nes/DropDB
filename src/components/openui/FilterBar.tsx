@@ -1,7 +1,6 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { useLocalSql } from "@/hooks/useLocalSql";
 import { RANGE_OPTIONS, type RangeKey } from "@/lib/db/types";
@@ -144,7 +143,7 @@ export function FilterBar({ overrides }: { overrides?: FilterBarOverrides } = {}
           </span>
           <button
             type="button"
-            aria-label={`Clear ${chipLabel.toLowerCase()} filter`}
+            aria-label={`Remove the ${chipLabel}: ${filters.dimension} filter`}
             onClick={() => toggleDimension(filters.dimension ?? "")}
             className="press flex h-5 w-5 items-center justify-center rounded-cap text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
@@ -172,9 +171,14 @@ export function FilterBar({ overrides }: { overrides?: FilterBarOverrides } = {}
         />
       ) : null}
 
-      <Button tone="ghost" size="sm" onClick={resetFilters} disabled={!isFiltered}>
+      <button
+        type="button"
+        onClick={resetFilters}
+        disabled={!isFiltered}
+        className="-mx-2 inline-flex h-7 items-center px-2 type-micro text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline disabled:opacity-40"
+      >
         Reset
-      </Button>
+      </button>
 
       <div className="relative w-full sm:ml-auto sm:w-auto">
         <Search
@@ -184,11 +188,12 @@ export function FilterBar({ overrides }: { overrides?: FilterBarOverrides } = {}
           className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
         />
         <input
+          type="search"
           value={filters.query}
           onChange={(event) => setQuery(event.target.value)}
           aria-label={searchPlaceholder}
           placeholder={searchPlaceholder}
-          className="h-[26px] w-full rounded-inner border border-[var(--border-input)] bg-[var(--bg-canvas)] pl-7 pr-7 text-base text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] hover:border-[var(--border-input-hover)] focus-visible:border-transparent focus-visible:shadow-[0_0_0_2px_var(--accent)] sm:w-[216px] sm:text-[0.8125rem] sm:leading-[1.45]"
+          className="type-compact h-[26px] w-full rounded-inner border border-[var(--border-input)] bg-[var(--bg-canvas)] pl-7 pr-7 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] hover:border-[var(--border-input-hover)] focus-visible:shadow-[var(--shadow-focus)] [&::-webkit-search-cancel-button]:hidden sm:w-[216px]"
         />
         {filters.query !== "" ? (
           <button

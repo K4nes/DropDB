@@ -120,6 +120,7 @@ export function MutationCard({
                 <AlertTriangle size={12} strokeWidth={2.2} aria-hidden />
                 {RISK_LABEL[spec.risk]}
               </span>
+              <span aria-hidden className="h-3 w-px bg-[var(--border-hairline)]" />
               <span className="num font-mono text-[var(--text-secondary)]">{impactLabel}</span>
             </>
           )}
@@ -169,7 +170,7 @@ export function MutationCard({
           <pre
             id={sqlId}
             className={cn(
-              "sql-code scroll-slim overflow-x-auto rounded-panel bg-[var(--bg-canvas)] px-3 py-2 font-mono type-compact leading-[1.65] text-[var(--text-secondary)]",
+              "sql-code scroll-slim overflow-x-auto rounded-panel border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 font-mono type-compact leading-[1.65] text-[var(--text-secondary)]",
               (showDiff || showPending || dryRunError !== null) && "mt-2",
             )}
           >

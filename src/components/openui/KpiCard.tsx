@@ -1,6 +1,6 @@
 "use client";
 
-import { Code2, TrendingDown, TrendingUp } from "lucide-react";
+import { Code2 } from "lucide-react";
 import { cn, fmtPercent } from "@/lib/format";
 
 export interface KpiCardProps {
@@ -52,23 +52,21 @@ export function KpiCard({
         />
       </span>
 
-      <span className="num mt-3 block type-metric font-medium text-[var(--text-primary)]">{value}</span>
+      <span className="num mt-1 block type-metric font-medium text-[var(--text-primary)]">{value}</span>
 
-      <span className="mt-2.5 flex h-4 items-center gap-1.5 type-micro">
+      <span className="mt-1 flex h-4 items-center gap-1.5 type-micro">
         {statusText !== null ? (
           <span className="truncate text-[var(--text-muted)]">{statusText}</span>
         ) : delta !== null ? (
-          <>
-            {delta >= 0 ? (
-              <TrendingUp size={11} strokeWidth={2} aria-hidden className="text-[var(--safe)]" />
-            ) : (
-              <TrendingDown size={11} strokeWidth={2} aria-hidden className="text-[var(--danger)]" />
+          <span
+            className={cn(
+              "num inline-flex items-center gap-1",
+              delta >= 0 ? "text-[var(--safe)]" : "text-[var(--danger)]",
             )}
-            <span className={cn("num", delta >= 0 ? "text-[var(--safe)]" : "text-[var(--danger)]")}>
-              {fmtPercent(delta)}
-            </span>
-            <span className="hidden text-[var(--text-muted)] sm:inline">vs previous period</span>
-          </>
+          >
+            <span aria-hidden>{delta >= 0 ? "▲" : "▼"}</span>
+            {fmtPercent(delta)}
+          </span>
         ) : (
           <span className="truncate text-[var(--text-muted)]" title={subtext}>
             {subtext}

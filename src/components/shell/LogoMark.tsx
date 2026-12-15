@@ -50,7 +50,7 @@ export function LogoMark({
           width="31"
           height="31"
           rx="7.5"
-          fill="#121317"
+          fill="var(--bg-canvas)"
           stroke="currentColor"
           strokeOpacity="0.12"
         />

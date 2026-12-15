@@ -42,3 +42,6 @@ yarn-error.log*
 next-env.d.ts
 
 .hallmark/
+
+# local mirror of ~/.agents/skills for harnesses that block that path
+/.design-skills/

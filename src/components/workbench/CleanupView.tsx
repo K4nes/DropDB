@@ -89,7 +89,7 @@ export function CleanupView() {
       {mutations.length === 0 ? (
         <CleanupEmptyPanel />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-6">
           {mutations.map((mutation) => (
             <LiveMutationCard key={mutation.id} spec={mutation} />
           ))}

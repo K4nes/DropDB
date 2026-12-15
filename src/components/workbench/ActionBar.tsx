@@ -65,7 +65,7 @@ export function ActionBar() {
           submit(value);
         }}
         aria-busy={reshaping || undefined}
-        className="flex h-10 items-center gap-2.5 rounded-control border border-[var(--border-input)] bg-[var(--bg-surface)] pl-3 pr-1.5 transition-colors duration-150 focus-within:border-[var(--accent)]"
+        className="flex h-10 items-center gap-2.5 rounded-control border border-[var(--border-input)] bg-[var(--bg-surface)] pl-3 pr-1.5 focus-within:border-[var(--accent)]"
       >
         {reshaping ? (
           <Loader2
@@ -106,7 +106,7 @@ export function ActionBar() {
         ) : (
           <button
             type="submit"
-            aria-label="Run command"
+            aria-label="Submit prompt"
             disabled={value.trim() === ""}
             className="press flex h-7 w-7 shrink-0 items-center justify-center rounded-inner bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
@@ -139,7 +139,7 @@ export function ActionBar() {
               if (reshapeError !== null) clearReshapeError();
               setTab(suggestion.tab);
             }}
-            className="press h-7 shrink-0 rounded-pill bg-[var(--bg-ghost)] px-3 type-micro text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-40"
+            className="-mx-2 inline-flex h-7 items-center px-2 type-micro text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline disabled:opacity-40"
           >
             {suggestion.label}
           </button>

@@ -175,7 +175,7 @@ export function SqlDrawer() {
         aria-hidden={!open}
         inert={!open}
         data-open={open ? "true" : "false"}
-        className="dock pointer-events-auto flex h-full flex-col border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-dock)]"
+        className="dock pointer-events-auto flex h-full flex-col border-t border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-[var(--shadow-dock)]"
         style={{ borderTopLeftRadius: 12, borderTopRightRadius: 12 }}
       >
         <header className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-[var(--border-hairline)] px-4 py-1.5">
@@ -205,7 +205,7 @@ export function SqlDrawer() {
                 {copied ? "Copied" : "Copy SQL"}
               </span>
             </Button>
-            <Button tone="secondary" size="sm" onClick={() => setRunToken((token) => token + 1)}>
+            <Button tone="ghost" size="sm" onClick={() => setRunToken((token) => token + 1)}>
               Preview
             </Button>
             <Button
@@ -237,7 +237,7 @@ export function SqlDrawer() {
             <div
               ref={gutterRef}
               aria-hidden
-              className="w-9 shrink-0 select-none overflow-hidden py-2.5 pr-2.5 text-right font-mono text-base text-[var(--text-disabled)] sm:text-[0.8125rem]"
+              className="w-9 shrink-0 select-none overflow-hidden py-2.5 pr-2.5 text-right font-mono text-base text-[var(--text-muted)] sm:text-[0.8125rem]"
               style={{ lineHeight: LINE_HEIGHT }}
             >
               {lines.map((_, index) => (

@@ -51,38 +51,55 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const [holding, setHolding] = useState(false);
-  const timer = useRef<number | null>(null);
+  const [progress, setProgress] = useState(0);
+  const frame = useRef<number | null>(null);
+  const startedAt = useRef(0);
   const completed = useRef(false);
+  const duration = hold?.durationMs ?? 1200;
 
-  const clearTimer = useCallback(() => {
-    if (timer.current !== null) {
-      window.clearTimeout(timer.current);
-      timer.current = null;
+  const stopFrame = useCallback(() => {
+    if (frame.current !== null) {
+      window.cancelAnimationFrame(frame.current);
+      frame.current = null;
     }
   }, []);
 
   const startHold = useCallback(() => {
     if (!hold || disabled) return;
     completed.current = false;
+    stopFrame();
     setHolding(true);
-    clearTimer();
-    timer.current = window.setTimeout(
-      () => {
-        timer.current = null;
+    setProgress(0);
+    startedAt.current = performance.now();
+    const tick = (now: number) => {
+      const next = Math.min(1, (now - startedAt.current) / duration);
+      setProgress(next);
+      if (next >= 1) {
+        frame.current = null;
         completed.current = true;
         setHolding(false);
+        setProgress(0);
         hold.onConfirm();
-      },
-      hold.durationMs ?? 1200,
-    );
-  }, [clearTimer, disabled, hold]);
+        return;
+      }
+      frame.current = window.requestAnimationFrame(tick);
+    };
+    frame.current = window.requestAnimationFrame(tick);
+  }, [disabled, duration, hold, stopFrame]);
 
   const cancelHold = useCallback(() => {
-    clearTimer();
-    if (!completed.current) setHolding(false);
-  }, [clearTimer]);
+    stopFrame();
+    if (!completed.current) {
+      setHolding(false);
+      setProgress(0);
+    }
+  }, [stopFrame]);
 
-  useEffect(() => () => clearTimer(), [clearTimer]);
+  useEffect(() => () => stopFrame(), [stopFrame]);
+
+  useEffect(() => {
+    if (disabled) cancelHold();
+  }, [cancelHold, disabled]);
 
   const isPrimary = tone === "primary";
   const resolvedTone = hold ? "danger" : tone;
@@ -103,6 +120,7 @@ export function Button({
         className,
       )}
       data-holding={holding || undefined}
+      data-progress={hold ? Math.round(progress * 100) : undefined}
       onClick={(event) => {
         if (hold) {
           event.preventDefault();
@@ -143,13 +161,15 @@ export function Button({
       {hold ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0"
+          className={cn(
+            "pointer-events-none absolute inset-0",
+            holding
+              ? "transition-none"
+              : "transition-[clip-path] duration-[180ms] ease-[var(--ease-out)] motion-reduce:transition-none",
+          )}
           style={{
             background: "var(--danger-hold)",
-            clipPath: holding ? "inset(0 0 0 0)" : "inset(0 100% 0 0)",
-            transition: holding
-              ? `clip-path ${hold.durationMs ?? 1200}ms linear`
-              : "clip-path 180ms var(--ease-out)",
+            clipPath: `inset(0 ${100 - progress * 100}% 0 0)`,
           }}
         />
       ) : null}

@@ -46,14 +46,14 @@ export function SchemaView() {
         </section>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)]">
         <section className="panel overflow-hidden rounded-card">
-          <header className="flex items-center px-5 pb-2 pt-4">
+          <header className="flex items-center px-4 pb-2 pt-4">
             <h2 className="type-heading font-medium tracking-[-0.01em] text-[var(--text-primary)]">
               Relations
             </h2>
           </header>
-          <div className="space-y-2.5 px-5 pb-4 pt-1">
+          <div className="space-y-2.5 px-4 pb-4 pt-1">
             {relations.map((relation) => (
               <div key={relation.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 type-micro">
                 <span className="truncate font-mono text-[var(--text-primary)]" title={relation.from}>
@@ -72,7 +72,7 @@ export function SchemaView() {
         </section>
 
         <section className="panel overflow-hidden rounded-card">
-          <header className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-5 pb-2 pt-4">
+          <header className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-4 pb-2 pt-4">
             <h2 className="min-w-0 truncate type-heading font-medium tracking-[-0.01em] text-[var(--text-primary)]">
               {active ? `CREATE TABLE ${active.name}` : "Table DDL"}
             </h2>

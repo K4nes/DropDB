@@ -1,88 +1,101 @@
 :root {
   color-scheme: dark;
 
-  --bg-canvas: oklch(0.118 0.004 265);
-  --bg-surface: oklch(0.163 0.005 265);
-  --bg-surface-translucent: oklch(0.163 0.005 265 / 0.9);
-  --bg-elevated: oklch(0.213 0.006 265);
-  --bg-hover: oklch(0.245 0.006 265);
-  --bg-active: oklch(0.278 0.007 265);
-  --bg-overlay: oklch(0.07 0.004 265 / 0.75);
+  /* Surfaces: flat slate ladder, 0.04 L apart. No gradient layer anywhere. */
+  --bg-canvas: oklch(0.21 0.032 256);
+  --bg-surface: oklch(0.25 0.030 256);
+  --bg-elevated: oklch(0.29 0.030 256);
+  --bg-hover: oklch(0.325 0.030 256);
+  --bg-active: oklch(0.355 0.030 256);
+  --bg-overlay: oklch(0.14 0.024 256 / 0.8);
 
+  /* Neutral fills */
   --bg-ghost: oklch(1 0 0 / 0.04);
-  --bg-subtle-fill: oklch(1 0 0 / 0.055);
-  --bg-row-hover: oklch(1 0 0 / 0.03);
-  --chart-track: oklch(1 0 0 / 0.035);
-  --scrollbar-thumb: oklch(1 0 0 / 0.14);
-  --scrollbar-thumb-hover: oklch(1 0 0 / 0.22);
+  --bg-subtle-fill: oklch(1 0 0 / 0.05);
+  --bg-row-hover: oklch(0.29 0.030 256 / 0.9);
+  --chart-track: oklch(1 0 0 / 0.06);
+  --scrollbar-thumb: oklch(0.52 0.028 256 / 0.5);
+  --scrollbar-thumb-hover: oklch(0.62 0.030 256 / 0.7);
 
-  --border-hairline: oklch(1 0 0 / 0.08);
-  --border-strong: oklch(1 0 0 / 0.14);
-  --border-input: oklch(0.5 0.008 265);
-  --border-input-hover: oklch(0.6 0.008 265);
-  --image-outline: oklch(1 0 0 / 0.1);
+  /* Structure */
+  --border-hairline: oklch(1 0 0 / 0.075);
+  --border-strong: oklch(1 0 0 / 0.16);
+  --border-input: oklch(0.58 0.030 256);
+  --border-input-hover: oklch(0.68 0.030 256);
 
-  --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.1);
-  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.2);
-  --shadow-surface: 0 0 0 1px oklch(1 0 0 / 0.07);
+  /* Elevation */
+  --shadow-border: 0 0 0 1px var(--border-hairline);
+  --shadow-border-hover: 0 0 0 1px var(--border-strong);
+  --shadow-surface: 0 16px 36px -20px oklch(0.08 0.02 256 / 0.55);
   --shadow-button-primary:
-    0 0 0 1px oklch(1 0 0 / 0.14),
-    0 1px 2px 0 oklch(0 0 0 / 0.45);
+    0 0 0 1px oklch(1 0 0 / 0.20),
+    0 1px 2px 0 oklch(0 0 0 / 0.35);
   --shadow-popover:
-    0 0 0 1px oklch(1 0 0 / 0.1),
-    0 12px 32px -4px oklch(0 0 0 / 0.55),
+    0 0 0 1px var(--border-strong),
+    0 12px 32px -4px oklch(0 0 0 / 0.5),
     0 4px 10px -2px oklch(0 0 0 / 0.35);
   --shadow-drawer:
-    -1px 0 0 0 oklch(1 0 0 / 0.09),
-    -16px 0 40px 0 oklch(0 0 0 / 0.55);
-  --shadow-dock: 0 -24px 60px -24px oklch(0 0 0 / 0.65);
-  --shadow-focus:
-    0 0 0 2px var(--bg-canvas),
-    0 0 0 4px var(--accent);
+    -1px 0 0 0 var(--border-hairline),
+    -16px 0 40px 0 oklch(0 0 0 / 0.45);
+  --shadow-dock: 0 -20px 48px -24px oklch(0 0 0 / 0.5);
+  --shadow-focus: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent);
 
-  --text-primary: oklch(0.972 0.004 265);
-  --text-secondary: oklch(0.82 0.009 265);
-  --text-muted: oklch(0.672 0.011 265);
-  --text-disabled: oklch(0.5 0.008 265);
+  /* Text */
+  --text-primary: oklch(0.975 0.008 245);
+  --text-secondary: oklch(0.84 0.020 250);
+  --text-muted: oklch(0.74 0.022 252);
+  --text-disabled: oklch(0.60 0.020 252);
 
-  --cta-bg: oklch(0.972 0.004 265);
-  --cta-bg-hover: oklch(0.995 0.002 265);
-  --cta-fg: oklch(0.118 0.004 265);
+  /* One filled action */
+  --cta-bg: oklch(0.76 0.128 206);
+  --cta-bg-hover: oklch(0.80 0.115 204);
+  --cta-fg: oklch(0.16 0.030 240);
   --cta-badge-fg: oklch(0.18 0.03 78);
 
-  --accent: oklch(0.7 0.155 258);
-  --accent-text: oklch(0.8 0.12 256);
-  --accent-soft: oklch(0.7 0.155 258 / 0.16);
-  --accent-ring: 0 0 0 1px oklch(0.7 0.155 258 / 0.55);
+  /* Accent */
+  --accent: oklch(0.76 0.128 206);
+  --accent-text: oklch(0.84 0.100 204);
+  --accent-soft: oklch(0.76 0.128 206 / 0.10);
+  --accent-wash: oklch(0.76 0.128 206 / 0.16);
+  --accent-ring: 0 0 0 1px oklch(0.76 0.128 206 / 0.5);
 
-  --safe: oklch(0.76 0.13 162);
-  --safe-soft: oklch(0.76 0.13 162 / 0.12);
-  --safe-soft-hover: oklch(0.76 0.13 162 / 0.2);
-  --safe-ring: 0 0 0 1px oklch(0.76 0.13 162 / 0.3);
+  /* Status */
+  --safe: oklch(0.78 0.145 162);
+  --safe-soft: oklch(0.78 0.145 162 / 0.10);
+  --safe-soft-hover: oklch(0.78 0.145 162 / 0.20);
+  --safe-ring: 0 0 0 1px oklch(0.78 0.145 162 / 0.35);
+  --warn: oklch(0.83 0.150 76);
+  --warn-soft: oklch(0.83 0.150 76 / 0.10);
+  --danger: oklch(0.73 0.163 22);
+  --danger-text: oklch(0.80 0.110 22);
+  --danger-soft: oklch(0.73 0.163 22 / 0.08);
+  --danger-wash: oklch(0.73 0.163 22 / 0.18);
+  --danger-hold: oklch(0.73 0.163 22 / 0.26);
+  --danger-ring: 0 0 0 1px oklch(0.73 0.163 22 / 0.40);
 
-  --warn: oklch(0.83 0.12 78);
-  --warn-soft: oklch(0.83 0.12 78 / 0.12);
-  --warn-ring: 0 0 0 1px oklch(0.83 0.12 78 / 0.3);
-
-  --danger: oklch(0.72 0.16 24);
-  --danger-soft: oklch(0.72 0.16 24 / 0.13);
-  --danger-hold: oklch(0.72 0.16 24 / 0.26);
-  --danger-ring: 0 0 0 1px oklch(0.72 0.16 24 / 0.34);
-
-  --chart-bar: oklch(0.88 0.004 265);
-  --chart-bar-muted: oklch(0.55 0.006 265);
-  --chart-idle: oklch(0.45 0.006 265);
+  /* Categorical series */
   --chart-1: var(--accent);
-  --chart-2: oklch(0.8 0.12 190);
-  --chart-3: oklch(0.84 0.12 78);
-  --chart-4: oklch(0.74 0.12 320);
-  --chart-5: oklch(0.78 0.1 150);
-  --chart-grid: oklch(1 0 0 / 0.055);
+  --chart-2: oklch(0.74 0.130 278);
+  --chart-3: oklch(0.82 0.155 76);
+  --chart-4: oklch(0.77 0.140 166);
+  --chart-5: oklch(0.72 0.125 330);
+  --chart-bar: oklch(0.72 0.115 214);
+  --chart-bar-muted: oklch(0.66 0.020 258);
+  --chart-idle: oklch(0.56 0.032 258);
+  --chart-grid: oklch(1 0 0 / 0.07);
 
-  --type-num: oklch(0.78 0.11 254);
-  --type-text: oklch(0.8 0.1 162);
-  --type-date: oklch(0.84 0.1 78);
-  --type-meta: oklch(0.78 0.1 302);
+  /* Category pills: text-safe pairs */
+  --cat-1-fg: oklch(0.84 0.100 204); --cat-1-bg: var(--accent-soft);
+  --cat-2-fg: oklch(0.85 0.070 278); --cat-2-bg: oklch(0.74 0.130 278 / 0.10);
+  --cat-3-fg: oklch(0.88 0.098 76);  --cat-3-bg: oklch(0.82 0.155 76 / 0.10);
+  --cat-4-fg: oklch(0.86 0.090 166); --cat-4-bg: oklch(0.77 0.140 166 / 0.10);
+
+  /* Ring + column types */
+  --ring-track: oklch(1 0 0 / 0.10);
+  --type-num: var(--accent-text);
+  --type-text: oklch(0.86 0.090 166);
+  --type-date: oklch(0.88 0.098 76);
+  --type-meta: oklch(0.85 0.070 278);
 
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

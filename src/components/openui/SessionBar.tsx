@@ -72,11 +72,13 @@ export function SessionBar() {
             Undo latest
           </Button>
           <Button
-            tone="ghost"
+            tone="danger"
             size="sm"
-            onClick={() => void discardAll()}
+            hold={{
+              label: `Hold to discard all ${dirty} unsaved ${dirty === 1 ? "change" : "changes"}`,
+              onConfirm: () => void discardAll(),
+            }}
             disabled={dirty === 0 || mutating}
-            className="text-[var(--danger)] hover:text-[var(--danger)]"
           >
             Discard all
           </Button>
