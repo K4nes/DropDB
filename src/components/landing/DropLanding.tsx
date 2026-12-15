@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Database } from "lucide-react";
+import { Database } from "lucide-react";
 import productOverview from "../../../public/product-overview.png";
 import { SampleDbCard } from "@/components/openui/SampleDbCard";
 import { LogoLockup } from "@/components/shell/LogoMark";
@@ -193,11 +193,6 @@ export function DropLanding() {
 
       {/* Recapture this figure after the Midnight palette ships; the capture predates the current tokens. */}
       <figure className="hidden pb-20 md:block">
-        <p className="mb-3 flex items-center gap-2 type-compact text-[var(--warn)]">
-          <AlertTriangle size={12} strokeWidth={2} aria-hidden />
-          Placeholder capture: this is the shipped workbench before the Midnight palette lands.
-          Recapture it here once the tokens ship.
-        </p>
         <Image
           src={productOverview}
           alt="The DropDB workbench after opening messy_crm.sqlite: four headline figures, a bar chart of ARR by plan, and a table of enterprise accounts."
